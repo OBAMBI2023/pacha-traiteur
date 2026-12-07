@@ -105,8 +105,7 @@ function ConfirmationPage() {
         <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
           {backSlug ? (
             <Link
-              to="/r/$slug"
-              params={{ slug: backSlug }}
+              to="/"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4" /> Retour
@@ -258,8 +257,7 @@ function ConfirmationPage() {
 
               {backSlug ? (
                 <Link
-                  to="/r/$slug"
-                  params={{ slug: backSlug }}
+                  to="/"
                   className="mt-4 flex h-[54px] w-full items-center justify-center rounded-2xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
                 >
                   Retour

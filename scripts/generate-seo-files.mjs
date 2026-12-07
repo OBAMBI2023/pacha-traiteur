@@ -45,7 +45,7 @@ const ROOT_DIR = resolve(fileURLToPath(import.meta.url), "../..");
 const { publicDir: PUBLIC_DIR, preset } = await resolveNitroPublicDir(ROOT_DIR);
 console.log(`[generate-seo-files] Nitro preset "${preset}" -- writing SEO files to ${PUBLIC_DIR}`);
 
-const SITE_URL = (process.env.VITE_SITE_URL || "https://food.saovia.net").replace(/\/+$/, "");
+const SITE_URL = (process.env.VITE_SITE_URL || "https://pacha-traiteur.mahamabadridine.workers.dev").replace(/\/+$/, "");
 
 // Static SAOVIA Food marketing pages -- no DB dependency.
 //

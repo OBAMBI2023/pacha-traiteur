@@ -44,7 +44,7 @@ const ENGLISH_WEEKDAY: Record<number, string> = {
  */
 function siteOrigin(): string {
   const configured = (import.meta.env as Record<string, string | undefined>)["VITE_SITE_URL"];
-  return (configured ?? "https://food.saovia.net").replace(/\/+$/, "");
+  return (configured ?? "https://pacha-traiteur.mahamabadridine.workers.dev").replace(/\/+$/, "");
 }
 
 /**
@@ -64,7 +64,7 @@ export function tenantCanonicalUrl(restaurant: SeoRestaurantInput, settings: Seo
   const origin = tenantOrigin(settings);
   const custom = settings?.custom_domain?.trim();
   if (custom) return `${origin}/`;
-  return `${origin}/r/${restaurant.slug}`;
+  return `${origin}/`;
 }
 
 export function resolveSeoTitle(restaurant: SeoRestaurantInput, settings: SeoSettingsInput | null): string {

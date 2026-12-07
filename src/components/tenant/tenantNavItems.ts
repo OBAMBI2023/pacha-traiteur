@@ -30,7 +30,7 @@ export function useTenantNavItems({ restaurantSlug, onOpenOffers }: { restaurant
   const { count, openCart } = useCart();
   const unreadOffers = useUnreadOffersCount(restaurantSlug);
   const { modalOpen: accountModalOpen, openAccount, closeModal: closeAccountModal, submitPhone } = useAccountAccess(restaurantSlug);
-  const base = `/r/${restaurantSlug}`;
+  const base = "/";
   const onHome = location.pathname === base;
 
   const items: TenantNavItem[] = [

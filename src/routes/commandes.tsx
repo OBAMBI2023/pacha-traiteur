@@ -51,7 +51,7 @@ function OrdersPage() {
     window.localStorage.removeItem("saovia.customer.address");
     window.localStorage.removeItem("saovia.customer.instructions");
     window.localStorage.removeItem(STORAGE_RESTAURANT_SLUG);
-    if (slug) navigate({ to: "/r/$slug", params: { slug } });
+    if (slug) navigate({ to: "/" });
     else navigate({ to: "/" });
   }
 
@@ -60,7 +60,7 @@ function OrdersPage() {
       <div className="min-h-screen bg-background pb-24">
         <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
           {slug ? (
-            <Link to="/r/$slug" params={{ slug }} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
+            <Link to="/" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" /> Retour
             </Link>
           ) : (

@@ -52,7 +52,7 @@ export function QrCodeCard({ restaurant, restaurantId }: { restaurant: DbRestaur
   // changes which restaurant the link opens.
   const publicUrl = useMemo(() => {
     if (!restaurant?.slug || typeof window === "undefined") return null;
-    return `${window.location.origin}/r/${restaurant.slug}?source=qr`;
+    return `${window.location.origin}/?source=qr`;
   }, [restaurant?.slug]);
 
   const [qrStats, setQrStats] = useState<TenantQrStats | null>(null);

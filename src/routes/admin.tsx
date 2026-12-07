@@ -1227,7 +1227,7 @@ export default function AdminPage() {
                     <p className="font-medium">
                       {restaurantForm.name || restaurant?.name || "Restaurant"}
                     </p>
-                    <p className="text-sm text-muted-foreground">{`/r/${restaurant?.slug ?? "slug"}`}</p>
+                    <p className="text-sm text-muted-foreground">{"/"}</p>
                   </div>
                 </div>
               </Card>

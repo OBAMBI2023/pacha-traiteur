@@ -28,7 +28,7 @@ import { assertWellFormedXml, extractLocValues } from "./lib/xml-wellformed.mjs"
 
 const ROOT_DIR = resolve(fileURLToPath(import.meta.url), "../..");
 
-const CANONICAL_ORIGIN = "https://food.saovia.net";
+const CANONICAL_ORIGIN = "https://pacha-traiteur.mahamabadridine.workers.dev";
 const FORBIDDEN_DOMAIN = "saoviafood.com";
 
 // Same private-route set as generate-seo-files.mjs's DISALLOWED_PATHS and
