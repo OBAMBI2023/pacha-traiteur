@@ -10,7 +10,7 @@ export function TenantLocationBar() {
       type="button"
       onClick={() => openModal()}
       aria-label="Adresse de livraison"
-      className="relative z-10 mx-4 -mt-6 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl bg-card px-4 py-3 text-left shadow-[0_6px_20px_rgba(0,0,0,0.12)] transition-colors hover:bg-accent sm:mx-6 sm:w-[calc(100%-3rem)] lg:-mt-0 lg:mt-2"
+      className="relative z-40 mx-4 -mt-8 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl bg-card px-4 py-3 text-left shadow-[0_6px_20px_rgba(0,0,0,0.12)] transition-colors hover:bg-accent sm:mx-6 sm:w-[calc(100%-3rem)] lg:-mt-0 lg:mt-2"
     >
       <MapPin className="h-6 w-6 shrink-0 text-[#F28C00]" />
       <div className="min-w-0 flex-1">

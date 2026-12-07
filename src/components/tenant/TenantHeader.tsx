@@ -64,7 +64,7 @@ export function TenantHeader({
 
   return (
     <header className="relative z-30 bg-gradient-to-b from-[#30382F] to-[#3d4a3b] text-white lg:sticky lg:top-0 lg:z-50 lg:border-b lg:border-border lg:bg-none lg:bg-card lg:text-foreground">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-6 lg:justify-between">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 pb-10 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pb-3 sm:px-6 lg:justify-between">
         {/* Mobile : profil | logo + marque | notifications */}
         <div className="grid w-full grid-cols-[44px_1fr_44px] items-center lg:hidden">
           <button
@@ -76,7 +76,7 @@ export function TenantHeader({
             <User className="h-5 w-5" />
           </button>
           <div className="flex min-w-0 flex-col items-center">
-            <img src="/pacha-logo.png" alt={restaurant.name} className="h-10 w-auto object-contain" />
+            <img src="/pacha-logo.png" alt={restaurant.name} className="h-14 w-auto max-w-full object-contain" />
             <span className="mt-0.5 truncate text-[11px] font-medium text-[#F3D7AC]">Traiteur &amp; Livraison de repas</span>
           </div>
           <button onClick={onOpenNotifications} aria-label="Notifications" className="relative grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white">
