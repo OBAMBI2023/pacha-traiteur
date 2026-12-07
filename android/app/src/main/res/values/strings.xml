@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pacha traiteur</string>
+    <string name="title_activity_main">Pacha traiteur</string>
+    <string name="package_name">com.pachatraiteur.app</string>
+    <string name="custom_url_scheme">com.pachatraiteur.app</string>
+</resources>
