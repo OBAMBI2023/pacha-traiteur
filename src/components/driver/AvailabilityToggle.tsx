@@ -13,18 +13,17 @@ export function AvailabilityToggle({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="flex items-center gap-1.5 rounded-full bg-secondary/60 px-3 py-1.5 text-xs font-semibold">
+      <span className="flex h-11 items-center gap-2 rounded-full bg-secondary/60 px-4 text-sm font-semibold">
         <span className={`h-2 w-2 rounded-full ${available ? "bg-emerald-500" : "bg-muted-foreground/50"}`} />
         {available ? "En ligne" : "Hors ligne"}
       </span>
       <Button
-        size="sm"
         variant={available ? "outline" : "default"}
         disabled={busy}
         onClick={onToggle}
-        className="h-9 rounded-full px-4"
+        className="h-11 flex-1 rounded-full px-4"
       >
-        <Power className="mr-1.5 h-3.5 w-3.5" />
+        <Power className="mr-1.5 h-4 w-4" />
         {available ? "Passer hors ligne" : "Devenir disponible"}
       </Button>
     </div>

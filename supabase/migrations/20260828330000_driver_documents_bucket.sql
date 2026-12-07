@@ -6,7 +6,7 @@
 -- while profile/ and vehicle/ reads are open to staff too (matches
 -- driver_profiles/vehicles' own staff-readable bar). Reads must go through
 -- createSignedUrl -- this bucket is never public, so getPublicUrl won't work.
-insert into storage.buckets (id, name, public) values ('driver-documents', 'driver-documents', false);
+insert into storage.buckets (id, name, public) values ('driver-documents', 'driver-documents', false) on conflict (id) do nothing;
 
 create policy driver_documents_bucket_select_profile_vehicle on storage.objects
   for select

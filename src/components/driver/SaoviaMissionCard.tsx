@@ -15,6 +15,28 @@ const DELIVERY_ACTION_LABELS: Record<SaoviaAssignmentAction, string> = {
   confirm_delivery: "Confirmer la livraison",
 };
 
+const ASSIGNMENT_STATUS_LABELS: Record<AgentAssignedDelivery["status"], string> = {
+  proposed: "Proposée",
+  accepted: "Acceptée",
+  rejected: "Refusée",
+  completed: "Terminée",
+  cancelled: "Annulée",
+};
+
+const DELIVERY_STATUS_LABELS: Record<AgentAssignedDelivery["delivery_status"], string> = {
+  pending: "En attente",
+  pending_pickup: "En attente de collecte",
+  assigned_pickup: "Collecte à faire",
+  picked_up: "Collectée",
+  ready_for_delivery: "Prête pour livraison",
+  assigned_delivery: "Livraison à faire",
+  in_transit: "En livraison",
+  delivered: "Livrée",
+  delivery_failed: "Échec de livraison",
+  cancelled: "Annulée",
+  returned: "Retournée",
+};
+
 const DELIVERY_STATUS_TO_ACTIONS: Partial<Record<AgentAssignedDelivery["delivery_status"], SaoviaAssignmentAction[]>> = {
   assigned_pickup: ["confirm_pickup"],
   pending_pickup: ["confirm_pickup"],
@@ -100,13 +122,13 @@ export function SaoviaMissionCard({
         <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
           {mission.role === "pickup" ? "Collecte" : "Livraison"}
         </span>
-        <span className="text-xs text-muted-foreground">{mission.status}</span>
+        <span className="text-xs text-muted-foreground">{ASSIGNMENT_STATUS_LABELS[mission.status]}</span>
       </div>
       <p className="text-sm font-semibold">Commande {mission.order_id}</p>
       <p className="text-xs text-muted-foreground">{mission.origin === "RESTAURANT" ? "Restaurant" : "Hors restaurant"}</p>
       <p className="text-xs text-muted-foreground">Collecte : {mission.pickup_name} · {mission.pickup_address}</p>
       <p className="text-xs text-muted-foreground">Livraison : {mission.destination_name} · {mission.destination_address}</p>
-      <p className="text-xs text-muted-foreground">Statut livraison : {mission.delivery_status}</p>
+      <p className="text-xs text-muted-foreground">Statut livraison : {DELIVERY_STATUS_LABELS[mission.delivery_status]}</p>
       {mission.delivery_fee != null && <p className="text-sm font-semibold">{mission.delivery_fee.toLocaleString("fr-FR")} FCFA</p>}
 
       <div className="flex flex-wrap gap-2 pt-1">

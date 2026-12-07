@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import "@/lib/maplibreWorkerUrl";
 import { Map as MaplibreMap, Marker, NavigationControl, LngLatBounds } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Button } from "@/components/ui/button";
@@ -7,11 +8,14 @@ import { Locate } from "lucide-react";
 // Free, no API key, no vendor lock-in. Noticeably more "premium/moderne"
 // than MapLibre's own plain gray demo style. Fallback if ever unavailable:
 // "https://demotiles.maplibre.org/style.json".
-const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+// Exported so any other map on this map engine (e.g. DriverFleetMap) points
+// at the exact same tile source -- never a second style/provider.
+export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 
 export type LatLng = { lat: number; lng: number };
 
-function markerElement(emoji: string): HTMLDivElement {
+/** Exported so other MapLibre-based maps (DriverFleetMap) reuse this exact emoji-marker look instead of re-implementing it. */
+export function markerElement(emoji: string): HTMLDivElement {
   const el = document.createElement("div");
   el.textContent = emoji;
   el.style.fontSize = "28px";
@@ -145,11 +149,12 @@ export function DriverTrackingMap({
   return (
     <div className="relative h-[360px] w-full overflow-hidden rounded-2xl border border-border sm:h-[440px]">
       <div ref={containerRef} className="h-full w-full" />
+      {/* top-16: NavigationControl (added above, "top-right") stacks its own +/- buttons in that same corner -- this sits below them instead of on top. */}
       <Button
         type="button"
         size="sm"
         variant="secondary"
-        className="absolute right-3 top-3 z-10 shadow-md"
+        className="absolute right-3 top-16 z-10 shadow-md"
         onClick={fitToMarkers}
       >
         <Locate className="mr-1.5 h-4 w-4" /> Recentrer

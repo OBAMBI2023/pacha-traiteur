@@ -247,6 +247,31 @@
 }
 
 /*
+ * Scoped SAOVIA Super Admin brand tokens (/super-admin only). Same isolation
+ * approach as .driver-app-theme / .food-partner-theme above. Super Admin
+ * components style themselves with literal Tailwind utilities (slate-950,
+ * blue-600, emerald-500, etc.) rather than these var()s -- that matches the
+ * rest of this surface's existing convention -- so this block exists as the
+ * single documented source of the exact values in use, kept in sync by hand:
+ *   navy      #0b1220 / #0f172a (sidebar, mobile drawer)
+ *   sa-blue   #2563eb (primary actions, active nav state)
+ *   active    #10b981 (emerald)   trial   #f59e0b (amber)
+ *   suspended #ef4444 (red)       archive #64748b (slate)
+ *   violet    #8b5cf6 (optional secondary accent)
+ */
+.super-admin-theme {
+  --sa-navy: #0b1220;
+  --sa-navy-elevated: #111c33;
+  --sa-blue: #2563eb;
+  --sa-blue-foreground: #ffffff;
+  --sa-status-active: #10b981;
+  --sa-status-trial: #f59e0b;
+  --sa-status-suspended: #ef4444;
+  --sa-status-archived: #64748b;
+  --sa-violet: #8b5cf6;
+}
+
+/*
  * Printable order ticket (Admin > Commandes > OrderPrintTicket.tsx). The
  * ticket markup is always present in the DOM but hidden on screen; when
  * window.print() is called, this @media print block hides every other

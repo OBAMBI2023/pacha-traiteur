@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabase-any";
+import { supabase } from "@/integrations/supabase/client";
 import { fetchOwnDriverProfile, type DriverProfile } from "@/lib/delivery";
 
 export function useDriverAuth() {

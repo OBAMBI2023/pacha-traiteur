@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase-any";
+import { supabase } from "@/integrations/supabase/client";
 import type { PromotionType } from "@/lib/promotions";
 import type { Customer } from "@/lib/customers-db";
 

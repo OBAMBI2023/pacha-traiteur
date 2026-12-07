@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase-any";
+import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 
 export type DeliveryServiceLevel = "EXPRESS" | "SCHEDULED";

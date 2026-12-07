@@ -7,6 +7,8 @@
 
 create type public.restaurant_role as enum ('owner', 'manager', 'staff');
 create type public.restaurant_status as enum ('trial', 'active', 'suspended', 'archived');
+create domain public.membership_status as text
+  check (value in ('active', 'invited', 'suspended'));
 
 -- profiles ---------------------------------------------------------------
 create table public.profiles (
@@ -76,6 +78,7 @@ create table public.restaurants (
 
 -- restaurant_memberships ---------------------------------------------------
 create table public.restaurant_memberships (
+  id uuid not null default gen_random_uuid() unique,
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   role public.restaurant_role not null default 'staff',

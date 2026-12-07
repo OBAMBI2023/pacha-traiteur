@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase-any";
+import { supabase } from "@/integrations/supabase/client";
 import type { MenuItem } from "@/data/menu";
 
 export type FulfillmentType = "delivery" | "pickup";

@@ -20,7 +20,7 @@ export function MarketplaceShell({
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(185,128,61,0.18),_transparent_30%),linear-gradient(180deg,#fff8ef_0%,#fffdf9_25%,#ffffff_100%)] text-foreground">
       <header className="border-b border-border/70 bg-white/70 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6">
           <div>
             <p className="text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-primary">{eyebrow}</p>
             <Link to="/" className="font-display text-2xl font-semibold">

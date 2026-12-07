@@ -5,17 +5,24 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const ALLOWED_ORIGINS = [
+  "http://localhost:5173",
+  "https://food.saovia.net",
+];
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", ...CORS_HEADERS },
-  });
+function buildCorsHeaders(origin: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Vary"] = "Origin";
+  }
+  return headers;
 }
+
+type JsonResponder = (body: unknown, status?: number) => Response;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -61,30 +68,35 @@ type ResetPasswordPayload = {
 };
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
+  const corsHeaders = buildCorsHeaders(req.headers.get("Origin"));
+  const json: JsonResponder = (body, status = 200) => {
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: { "Content-Type": "application/json", ...corsHeaders },
+    });
+  };
+
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) return json({ error: "Authentification requise." }, 401);
 
-  // Client scoped to the CALLER's own JWT -- every RLS/is_super_admin() check
-  // downstream runs as this user, never as service_role. This is the only
-  // client used to verify the caller and to perform the table writes.
   const callerClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { headers: { Authorization: authHeader } },
   });
 
-  const { data: userData, error: userError } = await callerClient.auth.getUser();
-  if (userError || !userData.user) return json({ error: "Session invalide." }, 401);
-
+  // verify_jwt=true already validated the caller's JWT before this function
+  // ran, so we don't re-verify it via auth.getUser() here -- that GoTrue
+  // call can fail with "Database error loading user" independently of
+  // whether the JWT/RLS session is valid. is_super_admin() runs under
+  // callerClient's session (auth.uid()), so it remains the sole
+  // authorization check -- never a hardcoded email.
   const { data: isSuperAdmin, error: superAdminError } = await callerClient.rpc("is_super_admin");
   if (superAdminError || !isSuperAdmin) {
     return json({ error: "Accès refusé : réservé au Super Admin." }, 403);
   }
 
-  // service_role is only ever used for auth.admin.* -- never for table
-  // reads/writes, which always go through callerClient above so ordinary
-  // RLS/is_super_admin() checks apply exactly as everywhere else in the app.
   const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
   let payload: CreatePayload | ResetPasswordPayload;
@@ -95,10 +107,10 @@ Deno.serve(async (req: Request) => {
   }
 
   if (payload.action === "create") {
-    return handleCreate(payload, callerClient, adminClient);
+    return handleCreate(payload, callerClient, adminClient, json);
   }
   if (payload.action === "reset_password") {
-    return handleResetPassword(payload, callerClient, adminClient);
+    return handleResetPassword(payload, callerClient, adminClient, json);
   }
   return json({ error: "Action inconnue." }, 400);
 });
@@ -109,6 +121,7 @@ async function handleCreate(
   callerClient: any,
   // deno-lint-ignore no-explicit-any
   adminClient: any,
+  json: JsonResponder,
 ) {
   const restaurant = payload.restaurant;
   const admin = payload.admin;
@@ -165,8 +178,6 @@ async function handleCreate(
   });
 
   if (rpcError || !restaurantId) {
-    // Roll back the orphaned Auth account -- never leave a partially
-    // created tenant (an Auth user with no restaurant/membership).
     await adminClient.auth.admin.deleteUser(ownerUserId);
     const message = rpcError?.message?.includes("duplicate key")
       ? "Ce slug de restaurant est déjà utilisé."
@@ -183,6 +194,7 @@ async function handleResetPassword(
   callerClient: any,
   // deno-lint-ignore no-explicit-any
   adminClient: any,
+  json: JsonResponder,
 ) {
   const restaurantId = payload.restaurant_id;
   const newPassword = payload.new_password;

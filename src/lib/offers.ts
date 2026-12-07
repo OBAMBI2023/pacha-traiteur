@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase-any";
+import { supabase } from "@/integrations/supabase/client";
 import { getOrCreateVisitorId } from "@/lib/visitorTracking";
 
 export type OfferStatus = "draft" | "active" | "expired" | "disabled";

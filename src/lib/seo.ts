@@ -44,7 +44,7 @@ const ENGLISH_WEEKDAY: Record<number, string> = {
  */
 function siteOrigin(): string {
   const configured = (import.meta.env as Record<string, string | undefined>)["VITE_SITE_URL"];
-  return (configured ?? "https://saoviafood.com").replace(/\/+$/, "");
+  return (configured ?? "https://food.saovia.net").replace(/\/+$/, "");
 }
 
 /**
@@ -59,11 +59,12 @@ function tenantOrigin(settings: SeoSettingsInput | null): string {
   return siteOrigin();
 }
 
-/** The tenant's own canonical page URL -- root path on a custom domain, `/r/<slug>` on the shared domain. */
+/** The tenant's own canonical page URL -- root path on a custom domain, `/r/<slug>` on the shared domain. Since Phase 3U, "/" is the SAOVIA Food B2B homepage for every tenant, including le-pacha -- no tenant canonicalizes to the site root anymore. */
 export function tenantCanonicalUrl(restaurant: SeoRestaurantInput, settings: SeoSettingsInput | null): string {
   const origin = tenantOrigin(settings);
   const custom = settings?.custom_domain?.trim();
-  return custom ? `${origin}/` : `${origin}/r/${restaurant.slug}`;
+  if (custom) return `${origin}/`;
+  return `${origin}/r/${restaurant.slug}`;
 }
 
 export function resolveSeoTitle(restaurant: SeoRestaurantInput, settings: SeoSettingsInput | null): string {
@@ -139,7 +140,13 @@ export function buildTenantHeadMeta({
   const meta: MetaTag[] = [
     { title },
     { name: "description", content: description },
-    { name: "robots", content: "index, follow" },
+    // Explicitly-flagged test/diagnostic tenants (restaurants.is_test --
+    // see supabase/migrations/20260914200000_seo_test_restaurant_exclusion.sql)
+    // are already omitted from every sitemap, but the page itself must also
+    // say noindex: it's still a real, reachable URL, so a search engine that
+    // finds it any other way (a backlink, a cached link, manual guessing)
+    // must not index it either.
+    { name: "robots", content: restaurant.is_test ? "noindex" : "index, follow" },
     { property: "og:type", content: "restaurant.restaurant" },
     { property: "og:site_name", content: restaurant.name },
     { property: "og:locale", content: SOCIAL_LOCALE },
@@ -303,6 +310,29 @@ export function buildBreadcrumbJsonLd(trail: { name: string; url: string }[]): R
       name: entry.name,
       item: entry.url,
     })),
+  };
+}
+
+/** SAOVIA Organization structured data -- same entity food.tsx's own inline
+ * organizationJsonLd describes, factored out here so other SAOVIA Food
+ * pages (e.g. /food/conseils and its articles) can reuse the exact same
+ * data instead of re-declaring it. */
+export function buildOrganizationJsonLd(): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "SAOVIA",
+    url: siteOrigin(),
+  };
+}
+
+/** WebSite structured data for the SAOVIA Food marketing site. Since Phase 3U the B2B homepage lives at siteOrigin() itself, not /food (see src/routes/food.tsx, a pure 301 to "/") -- this must name the real, indexable resource. */
+export function buildWebSiteJsonLd(): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "SAOVIA Food",
+    url: siteOrigin(),
   };
 }
 

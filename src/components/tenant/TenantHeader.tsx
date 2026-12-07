@@ -72,7 +72,7 @@ export function TenantHeader({
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-card text-foreground">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:justify-between">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-6 lg:justify-between">
         {/* Mobile: hamburger | delivery location (opens the same location modal as the storefront bar) | profile+cart, each flex-1 so the layout balance is unchanged. */}
         <div className="flex flex-1 items-center lg:hidden">
           <button onClick={() => setNavOpen((v) => !v)} aria-label="Menu" className="grid h-10 w-10 place-items-center rounded-full border border-border">

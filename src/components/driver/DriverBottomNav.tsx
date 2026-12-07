@@ -1,11 +1,19 @@
 import { Home, MessageCircle, Package, User } from "lucide-react";
 
-export type DriverTab = "accueil" | "courses" | "messages" | "profil" | "gains" | "notifications" | "readiness";
+export type DriverTab =
+  | "accueil"
+  | "courses"
+  | "messages"
+  | "profil"
+  | "gains"
+  | "notifications"
+  | "readiness"
+  | "livraison-detail";
 
-/** Only these four are persistent bottom-tab destinations (matches the SAOVIA reference: Accueil/Courses/Messages/Profil). Gains, Notifications and "Avant de commencer" are reached via secondary entry points (header icons, Accueil/Profil links) and pushed as full screens -- see livreur.tsx's SECONDARY_TABS handling. */
+/** Only these four are persistent bottom-tab destinations (matches the SAOVIA reference: Accueil/Livraisons/Messages/Profil). Gains, Notifications, "Avant de commencer" and the delivery detail screen are reached via secondary entry points and pushed as full screens -- see livreur.tsx's tab handling. */
 const TABS: Array<{ key: DriverTab; label: string; icon: typeof Home }> = [
   { key: "accueil", label: "Accueil", icon: Home },
-  { key: "courses", label: "Courses", icon: Package },
+  { key: "courses", label: "Livraisons", icon: Package },
   { key: "messages", label: "Messages", icon: MessageCircle },
   { key: "profil", label: "Profil", icon: User },
 ];

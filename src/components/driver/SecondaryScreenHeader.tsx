@@ -8,7 +8,7 @@ export function SecondaryScreenHeader({ title, onBack }: { title: string; onBack
         type="button"
         aria-label="Retour"
         onClick={onBack}
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-sm"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-sm"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>

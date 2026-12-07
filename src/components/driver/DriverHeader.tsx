@@ -36,23 +36,28 @@ export function DriverHeader({
           </div>
           <div>
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.25em] text-primary">SAOVIA Partenaire</p>
-            <h1 className="font-display text-xl font-semibold leading-tight">Bonjour, {firstName}</h1>
+            <h1 className="font-display text-xl font-semibold leading-tight">Bonjour, {firstName} 👋</h1>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 rounded-2xl bg-card p-1.5 shadow-sm">
+          {/* "--" matches GainsTab/EarningsCard: no driver-commission source exists in the schema yet, so this stays honest rather than showing a fabricated amount. */}
           <button
             type="button"
             aria-label="Mes gains"
             onClick={onOpenGains}
-            className="grid h-10 w-10 place-items-center rounded-full bg-card text-muted-foreground shadow-sm"
+            className="flex h-11 items-center gap-2 rounded-xl px-3 text-left text-muted-foreground hover:bg-accent"
           >
-            <Wallet className="h-[18px] w-[18px]" />
+            <Wallet className="h-[18px] w-[18px] shrink-0 text-primary" />
+            <span className="leading-tight">
+              <span className="block text-sm font-bold text-foreground">--</span>
+              <span className="block text-[0.6rem] text-muted-foreground">Mes gains</span>
+            </span>
           </button>
           <button
             type="button"
             aria-label="Notifications"
             onClick={onOpenNotifications}
-            className="grid h-10 w-10 place-items-center rounded-full bg-card text-muted-foreground shadow-sm"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-accent"
           >
             <Bell className="h-[18px] w-[18px]" />
           </button>

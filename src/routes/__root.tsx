@@ -14,6 +14,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { OfflineBanner } from "@/components/pwa/OfflineBanner";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { PwaUpdatePrompt } from "@/components/pwa/PwaUpdatePrompt";
+import { SaoviaSplashScreen } from "@/components/SaoviaSplashScreen";
+import { initNativePush } from "@/lib/nativePush";
+import { useSystemBarsDefault } from "@/lib/systemBars";
 
 function NotFoundComponent() {
   return (
@@ -80,19 +83,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Pacha Flavors Connect" },
-      { name: "description", content: "Menu public, administration et gestion des plats pour Pacha Restaurant." },
-      { name: "author", content: "Pacha Restaurant" },
-      { property: "og:title", content: "Pacha Flavors Connect" },
-      { property: "og:description", content: "Menu public, administration et gestion des plats pour Pacha Restaurant." },
+      { title: "SAOVIA" },
+      { name: "description", content: "SAOVIA : commande en ligne et gestion de restaurants." },
+      { name: "author", content: "SAOVIA" },
+      { property: "og:title", content: "SAOVIA" },
+      { property: "og:description", content: "SAOVIA : commande en ligne et gestion de restaurants." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@PachaRestaurant" },
       { name: "theme-color", content: "#32190c" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "LE PACHA" },
+      { name: "apple-mobile-web-app-title", content: "SAOVIA" },
     ],
     links: [
       {
@@ -105,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
@@ -118,8 +120,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <head>
+        {/* HeadContent already renders <meta property="csp-nonce" content=
+            {router.options.ssr.nonce}> whenever ssr.nonce is set -- read by
+            the sonner patch (patches/sonner+2.0.8.patch) to nonce the
+            <style> it injects outside the React tree/head config system. */}
         <HeadContent />
       </head>
       <body>
@@ -133,8 +139,38 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  useEffect(() => {
+    // Supabase/GoTrue always sends signInWithOAuth's own redirectTo ("/auth"
+    // here) on a *successful* callback, but falls back to the project's
+    // Site URL ("/", not our redirectTo) whenever the callback itself fails
+    // to validate -- e.g. bad_oauth_state ("OAuth state has expired", when
+    // too much time passed on Google's account/consent screens). That
+    // fallback is GoTrue's own behavior and isn't configurable from here.
+    // Without this, an OAuth error or a stray code/access_token landing on
+    // "/" is silently ignored -- only /auth knows how to read and surface
+    // it. Scoped to "/" plus a cheap query/hash check so this is a no-op on
+    // every other page load across the whole app (tenant storefronts,
+    // admin, delivery, etc.).
+    if (window.location.pathname !== "/") return;
+    const hasOAuthCallbackParams =
+      /[?&](code|error)=/.test(window.location.search) ||
+      /[#&](access_token|error)=/.test(window.location.hash);
+    if (hasOAuthCallbackParams) {
+      window.location.replace(`/auth${window.location.search}${window.location.hash}`);
+    }
+  }, []);
+
+  useEffect(() => {
+    initNativePush();
+  }, []);
+
+  // Native app only: dark status/navigation bar icons by default (every
+  // page is light), pages with a dark top override it -- see systemBars.ts.
+  useSystemBarsDefault();
+
   return (
     <QueryClientProvider client={queryClient}>
+      <SaoviaSplashScreen />
       <OfflineBanner />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />

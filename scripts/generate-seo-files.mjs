@@ -1,43 +1,85 @@
-// Generates dist/client/robots.txt, dist/client/sitemap.xml (a sitemap
-// index), and one dist/client/sitemaps/<slug>.xml per public tenant, after
-// `vite build` -- automatic on every deploy, no manual step, always
-// reflecting whichever tenants are currently public+active.
+// Generates <publicDir>/robots.txt, <publicDir>/sitemap-food.xml,
+// <publicDir>/sitemap-marketplace.xml and <publicDir>/sitemap.xml (a fixed
+// sitemap index) after `vite build` -- automatic on every deploy, no manual
+// step. All four are purely static content with no Supabase dependency.
 //
-// This TanStack Start version (see vite.config.ts / generate-sw.mjs) has no
-// dynamic API-route support, so a true per-request /sitemap.xml handler
-// isn't available from application code. Static files regenerated on every
-// build is the closest safe equivalent -- same reasoning, same postbuild
-// pattern already used for the PWA service worker.
+// Restaurant tenants are deliberately NOT generated here anymore. They used
+// to be (one <publicDir>/sitemaps/<slug>.xml file per public tenant, written
+// from a build-time Supabase read), which meant a newly published tenant
+// only appeared in the sitemap after the next git push + Vercel deploy --
+// unacceptable for a SaaS where restaurants can be published any time of
+// day. That per-tenant listing is now served at request time by
+// server/sitemap-restaurants.ts (registered in vite.config.ts's
+// `nitro({ routes })`), reading the exact same get_public_sitemap_index()
+// RPC live, cached at Vercel's edge for a few minutes (see that file's own
+// comments) instead of frozen until the next deploy. sitemap.xml below just
+// references that dynamic URL by a fixed path -- it never needs to change
+// when a tenant is published, suspended, or removed, so it can stay a plain
+// static file like everything else here.
 //
-// Reads only via get_public_sitemap_index, the same security-definer,
-// tenant-scoped (is_public = true, status = 'active') RPC family the
-// storefront itself uses -- never touches orders, customers, or Admin data,
-// and the anon/publishable key is all this needs (no service role).
+// This is the single source of truth split: build-time static files (this
+// script) vs. one request-time dynamic file (server/sitemap-restaurants.ts).
+// Nothing here may ever write a competing sitemap-restaurants.xml (or a
+// sitemaps/ directory) to <publicDir> -- scripts/validate-seo-files.mjs
+// enforces that a static file never shadows it (see NEVER_STATIC_SITEMAPS
+// there).
 //
-// Keep the canonical-URL logic below in sync with src/lib/seo.ts's
-// tenantCanonicalUrl -- duplicated here only because this plain Node script
+// <publicDir> is resolved from Nitro's own build bookkeeping (see
+// scripts/lib/nitro-output.mjs), never hardcoded -- Nitro's preset changes
+// the output layout entirely depending on where the build runs (locally:
+// `.output/public/`; on Vercel: `.vercel/output/static/`), and a hardcoded
+// path here previously meant every write in production landed in a
+// directory Vercel never deploys, silently leaving the placeholder files
+// committed under public/ (see git history) as what actually shipped.
+//
+// Keep CONSEIL_ARTICLE_SLUGS below in sync with src/lib/food-conseils.ts's
+// CONSEIL_ARTICLES -- duplicated here only because this plain Node script
 // (run directly, not through Vite/tsx) can't resolve the app's `@/` path
 // aliases or import .ts source.
-import { createClient } from "@supabase/supabase-js";
 import { mkdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { resolveNitroPublicDir } from "./lib/nitro-output.mjs";
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
-const SITE_URL = (process.env.VITE_SITE_URL || "https://saoviafood.com").replace(/\/+$/, "");
+const ROOT_DIR = resolve(fileURLToPath(import.meta.url), "../..");
+const { publicDir: PUBLIC_DIR, preset } = await resolveNitroPublicDir(ROOT_DIR);
+console.log(`[generate-seo-files] Nitro preset "${preset}" -- writing SEO files to ${PUBLIC_DIR}`);
 
-if (!SUPABASE_URL || !SUPABASE_KEY) {
-  console.warn("[generate-seo-files] Missing Supabase env vars -- skipping sitemap/robots generation.");
-  process.exit(0);
-}
+const SITE_URL = (process.env.VITE_SITE_URL || "https://food.saovia.net").replace(/\/+$/, "");
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+// Static SAOVIA Food marketing pages -- no DB dependency.
+//
+// /food is deliberately absent: since Phase 3U (see src/routes/food.tsx) it
+// permanently 301-redirects to "/", the real indexable B2B homepage -- kept
+// as a redirect stub only so old links/bookmarks still work. A redirecting
+// URL must never be the <loc> of a sitemap entry (Search Console audit,
+// 2026-09-14, flagged this exact case as "Google ne reconnaît pas cette
+// URL"): the sitemap should only ever point at the page actually meant to be
+// indexed, i.e. "/" itself (already covered by STATIC_MARKETPLACE_PATHS).
+const STATIC_MARKETING_PATHS = ["/food-signup", "/food/conseils"];
 
-const { data, error } = await supabase.rpc("get_public_sitemap_index");
-if (error) {
-  console.warn("[generate-seo-files] Public sitemap index unavailable; generating an empty index.");
-}
+// The marketplace/homepage surface (src/routes/index.tsx, restaurants.tsx,
+// rechercher.tsx) is indexable but was previously absent from every
+// sitemap. No DB dependency, same reasoning as STATIC_MARKETING_PATHS above.
+const STATIC_MARKETPLACE_PATHS = ["/", "/restaurants", "/rechercher"];
 
-const tenants = data ?? [];
+// This plain Node script (run directly, not through Vite/tsx) can't resolve
+// the app's `@/` path aliases or import .ts source -- this is a thin,
+// sitemap-only mirror of src/lib/food-conseils.ts's CONSEIL_ARTICLES (slug +
+// updatedAt only). Adding an article there must add its slug here too for it
+// to appear in sitemap-food.xml.
+const CONSEIL_ARTICLE_SLUGS = [
+  { slug: "attirer-plus-de-clients-restaurant", updatedAt: "2026-09-05" },
+  { slug: "menu-digital-restaurant", updatedAt: "2026-09-02" },
+  { slug: "augmenter-commandes-restaurant-digital", updatedAt: "2026-08-28" },
+  { slug: "qr-code-restaurant", updatedAt: "2026-09-08" },
+  { slug: "commande-en-ligne-restaurant", updatedAt: "2026-09-06" },
+  { slug: "digitaliser-restaurant-cote-divoire", updatedAt: "2026-09-04" },
+  { slug: "attirer-clients-restaurant-abidjan", updatedAt: "2026-09-03" },
+  { slug: "meta-ads-restaurant", updatedAt: "2026-09-01" },
+  { slug: "instagram-restaurant", updatedAt: "2026-08-30" },
+  { slug: "fideliser-clients-restaurant", updatedAt: "2026-08-26" },
+];
 
 function xmlEscape(value) {
   return String(value)
@@ -46,22 +88,6 @@ function xmlEscape(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
-}
-
-function tenantOrigin(tenant) {
-  return tenant.custom_domain ? `https://${tenant.custom_domain}` : SITE_URL;
-}
-
-/** Mirrors src/lib/seo.ts's tenantCanonicalUrl: root path on a custom domain, `/r/<slug>` on the shared domain. */
-function tenantCanonicalUrl(tenant) {
-  const origin = tenantOrigin(tenant);
-  return tenant.custom_domain ? `${origin}/` : `${origin}/r/${tenant.slug}`;
-}
-
-function lastmodOf(tenant) {
-  if (!tenant.updated_at) return null;
-  const date = new Date(tenant.updated_at);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
 }
 
 // --- robots.txt -------------------------------------------------------
@@ -88,48 +114,53 @@ const robotsLines = [
   "",
 ];
 
-// --- per-tenant sitemap -------------------------------------------------
-// Only that tenant's own public URL(s) -- today just its storefront root
-// (no separate indexable product/category routes exist yet), but written
-// as one file per tenant so a future per-product URL only ever needs to be
-// added to its own tenant's file.
-async function writeTenantSitemap(tenant) {
-  const loc = tenantCanonicalUrl(tenant);
-  const lastmod = lastmodOf(tenant);
-  const urlEntry = [
-    "  <url>",
-    `    <loc>${xmlEscape(loc)}</loc>`,
-    lastmod ? `    <lastmod>${lastmod}</lastmod>` : null,
-    "    <changefreq>daily</changefreq>",
-    "  </url>",
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntry}\n</urlset>\n`;
-  await writeFile(`dist/client/sitemaps/${tenant.slug}.xml`, xml, "utf8");
+// --- static marketing sitemap (sitemap-food.xml) -------------------------
+function staticMarketingSitemapXml() {
+  const staticEntries = STATIC_MARKETING_PATHS.map(
+    (path) =>
+      `  <url>\n    <loc>${xmlEscape(`${SITE_URL}${path}`)}</loc>\n    <changefreq>weekly</changefreq>\n  </url>`,
+  );
+  const articleEntries = CONSEIL_ARTICLE_SLUGS.map(
+    ({ slug, updatedAt }) =>
+      `  <url>\n    <loc>${xmlEscape(`${SITE_URL}/food/conseils/${slug}`)}</loc>\n    <lastmod>${updatedAt}</lastmod>\n    <changefreq>monthly</changefreq>\n  </url>`,
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...staticEntries, ...articleEntries].join("\n")}\n</urlset>\n`;
 }
 
-// --- sitemap index --------------------------------------------------------
-function sitemapIndexEntry(tenant) {
-  const origin = tenantOrigin(tenant);
-  const loc = tenant.custom_domain ? `${origin}/sitemap.xml` : `${SITE_URL}/sitemaps/${tenant.slug}.xml`;
-  const lastmod = lastmodOf(tenant);
-  return ["  <sitemap>", `    <loc>${xmlEscape(loc)}</loc>`, lastmod ? `    <lastmod>${lastmod}</lastmod>` : null, "  </sitemap>"]
-    .filter(Boolean)
-    .join("\n");
+// --- static marketplace sitemap (sitemap-marketplace.xml) -----------------
+function staticMarketplaceSitemapXml() {
+  const entries = STATIC_MARKETPLACE_PATHS.map(
+    (path) =>
+      `  <url>\n    <loc>${xmlEscape(`${SITE_URL}${path}`)}</loc>\n    <changefreq>daily</changefreq>\n  </url>`,
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`;
 }
 
-await mkdir("dist/client/sitemaps", { recursive: true });
-await writeFile("dist/client/robots.txt", robotsLines.join("\n"), "utf8");
+// --- sitemap index ---------------------------------------------------------
+// Fixed, 3-entry index: two static sub-sitemaps plus the one dynamic,
+// request-time sub-sitemap (server/sitemap-restaurants.ts). None of these
+// three URLs ever change, so this file needs no Supabase access and never
+// needs regenerating when a tenant is published/suspended/removed -- only
+// the *content* /sitemap-restaurants.xml itself returns changes, live.
+function sitemapIndexXml() {
+  const entries = [
+    `${SITE_URL}/sitemap-food.xml`,
+    `${SITE_URL}/sitemap-marketplace.xml`,
+    `${SITE_URL}/sitemap-restaurants.xml`,
+  ].map((loc) => `  <sitemap>\n    <loc>${xmlEscape(loc)}</loc>\n  </sitemap>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</sitemapindex>\n`;
+}
 
-const indexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${tenants
-  .map(sitemapIndexEntry)
-  .join("\n")}\n</sitemapindex>\n`;
-await writeFile("dist/client/sitemap.xml", indexXml, "utf8");
-
-await Promise.all(tenants.map(writeTenantSitemap));
+await mkdir(PUBLIC_DIR, { recursive: true });
+await writeFile(resolve(PUBLIC_DIR, "robots.txt"), robotsLines.join("\n"), "utf8");
+await writeFile(resolve(PUBLIC_DIR, "sitemap-food.xml"), staticMarketingSitemapXml(), "utf8");
+await writeFile(
+  resolve(PUBLIC_DIR, "sitemap-marketplace.xml"),
+  staticMarketplaceSitemapXml(),
+  "utf8",
+);
+await writeFile(resolve(PUBLIC_DIR, "sitemap.xml"), sitemapIndexXml(), "utf8");
 
 console.log(
-  `[generate-seo-files] wrote dist/client/robots.txt, dist/client/sitemap.xml, and ${tenants.length} tenant sitemap(s).`,
+  `[generate-seo-files] wrote ${PUBLIC_DIR}/robots.txt, sitemap.xml, sitemap-food.xml, sitemap-marketplace.xml (sitemap-restaurants.xml is served dynamically by server/sitemap-restaurants.ts, not written here).`,
 );

@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { HelpCircle, LogOut, Shield, ShieldCheck } from "lucide-react";
-import { supabase } from "@/lib/supabase-any";
+import { HelpCircle, LocateFixed, LogOut, Shield, ShieldCheck, Wifi } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { useDriverAuth } from "@/hooks/useDriverAuth";
 import { useDriverProposals } from "@/hooks/useDriverProposals";
 import { useAudioUnlock } from "@/hooks/useAudioUnlock";
@@ -41,6 +41,8 @@ import { NotificationsTab } from "@/components/driver/NotificationsTab";
 import { ReadinessTab } from "@/components/driver/ReadinessTab";
 import { SecondaryScreenHeader } from "@/components/driver/SecondaryScreenHeader";
 import { ZonesOpportunitiesCard } from "@/components/driver/ZonesOpportunitiesCard";
+import { ReadyBanner } from "@/components/driver/ReadyBanner";
+import { DriverDeliveryDetailScreen } from "@/components/driver/DriverDeliveryDetailScreen";
 import { SaoviaMissionCard } from "@/components/driver/SaoviaMissionCard";
 import {
   CompletedDeliveryScreen,
@@ -70,20 +72,6 @@ const ORDER_STATUS_LABELS: Record<string, string> = {
   cancelled: "Annulée",
 };
 
-const SAOVIA_MISSION_STATUS_LABELS: Record<string, string> = {
-  pending: "En attente",
-  pending_pickup: "En attente de collecte",
-  assigned_pickup: "Collecte à faire",
-  picked_up: "Collectée",
-  ready_for_delivery: "Prête pour livraison",
-  assigned_delivery: "Livraison à faire",
-  in_transit: "En livraison",
-  delivered: "Livrée",
-  delivery_failed: "Échec de livraison",
-  cancelled: "Annulée",
-  returned: "Retournée",
-};
-
 export const Route = createFileRoute("/livreur")({
   ssr: false,
   head: () => ({ meta: [{ title: TITLE }, { name: "robots", content: "noindex" }] }),
@@ -91,7 +79,24 @@ export const Route = createFileRoute("/livreur")({
 });
 
 function DriverPage() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { session, loading: authLoading, driver } = useDriverAuth();
+
+  // /livreur/activation is a real child route (see livreur.activation.tsx)
+  // with its own full-screen UI and its own session/token handling. Because
+  // TanStack Router nests any "livreur.*" file under this "/livreur" route
+  // by path proximity (there is no filename escape for that in file-based
+  // routing), the child's component only ever mounts inside this route's
+  // <Outlet />. Without this explicit check first, the branches below would
+  // otherwise render this page's own login/dashboard UI instead -- a fresh
+  // Supabase session already exists the instant the invitation/recovery
+  // link is opened (before a password is ever set), so "session exists" is
+  // never a valid signal that activation is done. This check must run
+  // before any of that logic, and must never depend on session/driver
+  // state or on driver_profiles.account_status.
+  if (pathname.startsWith("/livreur/activation")) {
+    return <Outlet />;
+  }
 
   if (authLoading) {
     return (
@@ -483,7 +488,10 @@ function DriverDashboard({
 
   return (
     <main className="min-h-screen bg-background pb-28">
-      <div className="mx-auto max-w-lg space-y-6 px-4 py-6">
+      <div
+        className="mx-auto max-w-lg space-y-6 px-4 pb-6"
+        style={{ paddingTop: "calc(1.5rem + env(safe-area-inset-top))" }}
+      >
         {completedDelivery ? (
           <CompletedDeliveryScreen
             delivery={completedDelivery}
@@ -513,10 +521,10 @@ function DriverDashboard({
                 onRefuse={() =>
                   pendingProposal && void handleRespond(pendingProposal.proposal_id, false)
                 }
-                onAdvanced={refresh}
                 onGoToCourses={() => setTab("courses")}
                 onOpenNotifications={() => setTab("notifications")}
                 onOpenGains={() => setTab("gains")}
+                onViewDetails={() => setTab("livraison-detail")}
               />
             )}
             {tab === "courses" && (
@@ -531,13 +539,20 @@ function DriverDashboard({
                 onRefuse={() =>
                   pendingProposal && void handleRespond(pendingProposal.proposal_id, false)
                 }
-                onAdvanced={refresh}
+                onViewDetails={() => setTab("livraison-detail")}
                 recentOrders={recentOrders}
                 ordersLoading={ordersLoading}
                 isSaoviaAgent={driver.is_saovia_agent}
                 saoviaMissions={saoviaMissions}
                 saoviaMissionsLoading={saoviaMissionsLoading}
                 onRefreshSaoviaMissions={() => void loadSaoviaMissions()}
+              />
+            )}
+            {tab === "livraison-detail" && (
+              <DriverDeliveryDetailScreen
+                activeDelivery={activeDelivery}
+                onAdvanced={refresh}
+                onBack={() => setTab("courses")}
               />
             )}
             {tab === "messages" && <MessagesTab />}
@@ -584,10 +599,10 @@ function AccueilTab({
   respondingTo,
   onAccept,
   onRefuse,
-  onAdvanced,
   onGoToCourses,
   onOpenNotifications,
   onOpenGains,
+  onViewDetails,
 }: {
   driver: Parameters<typeof DriverHeader>[0]["driver"];
   available: boolean;
@@ -602,10 +617,10 @@ function AccueilTab({
   respondingTo: string | null;
   onAccept: () => void;
   onRefuse: () => void;
-  onAdvanced: () => void | Promise<void>;
   onGoToCourses: () => void;
   onOpenNotifications: () => void;
   onOpenGains: () => void;
+  onViewDetails: () => void;
 }) {
   return (
     <>
@@ -618,17 +633,25 @@ function AccueilTab({
         onOpenGains={onOpenGains}
       />
 
-      <div className="overflow-hidden rounded-3xl bg-card shadow-sm">
+      {available && !activeDelivery && !pendingProposal && <ReadyBanner />}
+
+      <div className="relative h-64 w-full overflow-hidden rounded-3xl bg-card shadow-sm">
         {livePosition ? (
-          <div className="h-40 w-full">
+          <>
             <DriverTrackingMap
               driverPosition={livePosition}
               restaurantPosition={null}
               showRestaurantAsDestination={false}
             />
-          </div>
+            <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1.5 text-xs font-semibold shadow-md">
+              <LocateFixed className="h-3.5 w-3.5 text-primary" /> Votre position
+            </div>
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex items-center gap-1.5 rounded-full bg-[#22A447]/95 px-3 py-1.5 text-xs font-semibold text-white shadow-md">
+              <Wifi className="h-3.5 w-3.5" /> Connecté · Vous pouvez recevoir des livraisons
+            </div>
+          </>
         ) : (
-          <div className="flex h-40 flex-col items-center justify-center gap-1 bg-secondary text-center">
+          <div className="flex h-full flex-col items-center justify-center gap-1 bg-secondary text-center">
             <p className="text-sm font-medium text-muted-foreground">Carte indisponible</p>
             <p className="text-xs text-muted-foreground/70">
               Autorisez la géolocalisation pour voir votre position.
@@ -643,7 +666,7 @@ function AccueilTab({
           <button
             type="button"
             onClick={onOpenGains}
-            className="text-xs font-semibold text-primary"
+            className="flex h-9 items-center px-1 text-xs font-semibold text-primary"
           >
             Voir mes gains ›
           </button>
@@ -656,7 +679,7 @@ function AccueilTab({
         {loading ? (
           <Skeleton className="h-40 w-full rounded-3xl" />
         ) : activeDelivery ? (
-          <ActiveDeliveryCard activeDelivery={activeDelivery} onAdvanced={onAdvanced} />
+          <ActiveDeliveryCard activeDelivery={activeDelivery} onViewDetails={onViewDetails} />
         ) : pendingProposal ? (
           <ProposalAlertCard
             proposal={pendingProposal}
@@ -669,7 +692,7 @@ function AccueilTab({
         )}
       </div>
 
-      <ZonesOpportunitiesCard />
+      {!available && !activeDelivery && !pendingProposal && <ZonesOpportunitiesCard />}
     </>
   );
 }
@@ -681,7 +704,7 @@ function CoursesTab({
   respondingTo,
   onAccept,
   onRefuse,
-  onAdvanced,
+  onViewDetails,
   recentOrders,
   ordersLoading,
   isSaoviaAgent,
@@ -695,7 +718,7 @@ function CoursesTab({
   respondingTo: string | null;
   onAccept: () => void;
   onRefuse: () => void;
-  onAdvanced: () => void | Promise<void>;
+  onViewDetails: () => void;
   recentOrders: DriverOrderHistoryEntry[];
   ordersLoading: boolean;
   isSaoviaAgent: boolean;
@@ -705,12 +728,12 @@ function CoursesTab({
 }) {
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold">Mes courses</h1>
+      <h1 className="font-display text-2xl font-semibold">Mes livraisons</h1>
 
       {loading ? (
         <Skeleton className="h-40 w-full rounded-3xl" />
       ) : activeDelivery ? (
-        <ActiveDeliveryCard activeDelivery={activeDelivery} onAdvanced={onAdvanced} />
+        <ActiveDeliveryCard activeDelivery={activeDelivery} onViewDetails={onViewDetails} />
       ) : pendingProposal ? (
         <ProposalAlertCard
           proposal={pendingProposal}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Placeholder only. Nitro builds its static asset route table by scanning
+     public/ during `vite build`, before scripts/generate-seo-files.mjs (a
+     postbuild step) ever runs: a file that doesn't exist here yet at that
+     point gets no route at all, and 404s forever even once the postbuild
+     step writes the real one, regardless of content. This placeholder's
+     only job is to exist at build time so Nitro registers the /sitemap.xml
+     route; the postbuild step then overwrites this file in place, in
+     whichever directory the active preset actually deploys (see
+     scripts/lib/nitro-output.mjs), with the real, 3-entry index (food,
+     marketplace, and the dynamic restaurants sub-sitemap -- see
+     server/sitemap-restaurants.ts, served live, never written here). -->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</sitemapindex>

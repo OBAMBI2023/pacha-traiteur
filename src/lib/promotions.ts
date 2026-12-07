@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase-any";
+import { supabase } from "@/integrations/supabase/client";
 
 export type PromotionType = "fixed_amount" | "percentage" | "free_delivery";
 export type PromotionStatus = "draft" | "active" | "inactive" | "expired";

@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase-any";
+import { supabase } from "@/integrations/supabase/client";
 
 export type ReviewStatus = "published" | "hidden";
 export type ReportReason = "spam" | "harassment" | "offensive_content" | "false_review" | "inappropriate_content" | "other";

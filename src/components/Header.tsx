@@ -25,7 +25,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-cocoa text-cocoa-foreground lg:border-b lg:border-border/60 lg:bg-background/90 lg:text-foreground lg:backdrop-blur">
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-2.5 sm:px-6 lg:flex lg:justify-between lg:py-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] sm:px-6 lg:flex lg:justify-between lg:py-4">
         <a href="#accueil" className="flex min-w-0 items-center gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cocoa font-display text-lg font-semibold text-gold ring-2 ring-gold/70">
             P

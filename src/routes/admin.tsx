@@ -13,7 +13,6 @@ import {
   MapPin,
   Megaphone,
   Menu as MenuIcon,
-  Package,
   PencilLine,
   Plus,
   Search,
@@ -28,12 +27,15 @@ import {
   Wallet,
   Clock,
   ChevronDown,
+  ChevronRight,
   type LucideIcon,
 } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
-import { supabase } from "@/lib/supabase-any";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { MENU_BUCKET, type DbMenuItem, useAdminMenuData } from "@/lib/menu-db";
+import { tenantCanonicalUrl } from "@/lib/seo";
+import { useSystemBarsStyle } from "@/lib/systemBars";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,6 +73,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { fetchAvailability, setManualOverride, type RestaurantAvailability } from "@/lib/businessHours";
 import { OrdersPanel } from "@/components/admin/orders/OrdersPanel";
+import { RealtimeOrdersBubble } from "@/components/admin/RealtimeOrdersBubble";
 import { useOrdersAlert } from "@/hooks/useOrdersAlert";
 import { DashboardHome } from "@/components/admin/home/DashboardHome";
 import { StatisticsPanel } from "@/components/admin/stats/StatisticsPanel";
@@ -81,8 +84,6 @@ import { DriversPanel } from "@/components/admin/drivers/DriversPanel";
 import { MarketingPanel } from "@/components/admin/marketing/MarketingPanel";
 import { ReviewsPanel } from "@/components/admin/reviews/ReviewsPanel";
 import { OptionGroupsManager } from "@/components/admin/menu/OptionGroupsManager";
-import { ProductStockField } from "@/components/admin/menu/ProductStockField";
-import { StockPanel } from "@/components/admin/stock/StockPanel";
 import { AvailabilityPanel } from "@/components/admin/availability/AvailabilityPanel";
 import { VisitorsPanel } from "@/components/admin/visitors/VisitorsPanel";
 import { CustomersPanel } from "@/components/admin/customers/CustomersPanel";
@@ -96,12 +97,14 @@ import {
 import { NotificationBell } from "@/components/admin/notifications/NotificationBell";
 import { SecurityCard } from "@/components/admin/settings/SecurityCard";
 import { FulfillmentSettingsCard } from "@/components/admin/settings/FulfillmentSettingsCard";
+import { OrderNotificationsCard } from "@/components/admin/settings/OrderNotificationsCard";
+import { useOrderNotificationsEnabled } from "@/lib/restaurantSettings";
 import { CurrencyCard } from "@/components/admin/settings/CurrencyCard";
 import { SeoSettingsCard } from "@/components/admin/settings/SeoSettingsCard";
 import { QrCodeCard } from "@/components/admin/settings/QrCodeCard";
+import { AboutSectionCard } from "@/components/admin/settings/AboutSectionCard";
 import { useRestaurantTheme } from "@/hooks/useRestaurantTheme";
 import { DEFAULT_CURRENCY_CODE, currencySymbol, formatMoney } from "@/lib/currency";
-import { fetchInventoryForRestaurant } from "@/lib/inventory";
 
 const TITLE = "Administration du restaurant";
 const DESCRIPTION = "Gestion compacte de la carte, de la vitrine et des coordonnées du restaurant.";
@@ -118,7 +121,6 @@ const ADMIN_NAV_ITEMS = [
   { value: "clients", label: "Clients", icon: Users },
   { value: "livreurs", label: "Livreurs", icon: Bike },
   { value: "menu", label: "Produits / Menu", icon: UtensilsCrossed },
-  { value: "stock", label: "Stock", icon: Package },
   { value: "promotions", label: "Promotions", icon: Tag },
   { value: "marketing", label: "Marketing", icon: Megaphone },
   { value: "statistiques", label: "Statistiques", icon: BarChart3 },
@@ -250,25 +252,11 @@ function mapsUrl(form: Pick<RestaurantForm, "address" | "commune" | "city">) {
 }
 export default function AdminPage() {
   const navigate = useNavigate();
-  const { user, loading, canManageMenu, restaurantId } = useAuth();
+  const { user, loading, canManageMenu, restaurantId, isSuperAdmin } = useAuth();
   const queryClient = useQueryClient();
   const { data } = useAdminMenuData(restaurantId);
-  const { data: inventoryRows, refetch: refetchInventorySummary } = useQuery({
-    queryKey: ["admin-inventory-summary", restaurantId],
-    queryFn: () => fetchInventoryForRestaurant(restaurantId as string),
-    enabled: Boolean(restaurantId),
-  });
-  const trackedProductIds = useMemo(
-    () => new Set((inventoryRows ?? []).filter((row) => row.tracking_enabled).map((row) => row.product_id)),
-    [inventoryRows],
-  );
-  function onStockChanged() {
-    void refetchInventorySummary();
-    void queryClient.invalidateQueries({ queryKey: ["admin-menu-data", restaurantId] });
-  }
   useRestaurantTheme(restaurantId);
   const [tab, setTab] = useState("accueil");
-  const [editingItemTracking, setEditingItemTracking] = useState(false);
   const [availability, setAvailability] = useState<RestaurantAvailability | null>(null);
   const [availabilityBusy, setAvailabilityBusy] = useState(false);
   const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
@@ -312,9 +300,17 @@ export default function AdminPage() {
     if (nextOpen) void applyManualOverride("open");
     else setCloseConfirmOpen(true);
   }
-  const ordersAlert = useOrdersAlert(restaurantId, { onViewOrder: () => setTab("commandes") });
+  const { data: orderNotificationsEnabled } = useOrderNotificationsEnabled(restaurantId);
+  const [pendingOrderDetailId, setPendingOrderDetailId] = useState<string | null>(null);
+  const ordersAlert = useOrdersAlert(restaurantId, {
+    onViewOrder: () => setTab("commandes"),
+    notificationsEnabled: orderNotificationsEnabled ?? true,
+  });
   const [busy, setBusy] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  // Light dashboard -> dark system icons; the navy mobile menu drawer
+  // (MobileNavSheet, #071B3A) runs under the status bar -> white icons.
+  useSystemBarsStyle(mobileSidebarOpen ? "dark" : "light");
   const [addSheetOpen, setAddSheetOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -331,7 +327,7 @@ export default function AdminPage() {
   const [existingPromotion, setExistingPromotion] = useState<Promotion | null>(null);
   const [promotionsRefreshSignal, setPromotionsRefreshSignal] = useState(0);
   const [promotionsSubTab, setPromotionsSubTab] = useState<"produits" | "codes">("produits");
-  const [settingsSubTab, setSettingsSubTab] = useState<"general" | "storefront" | "contact" | "disponibilite">(
+  const [settingsSubTab, setSettingsSubTab] = useState<"general" | "storefront" | "histoire" | "contact" | "disponibilite">(
     "general",
   );
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -342,6 +338,16 @@ export default function AdminPage() {
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
   }, [loading, user, navigate]);
+  // A super admin has no restaurant_memberships row by design (they aren't
+  // scoped to a single tenant) -- restaurantId is expected to be null for
+  // them, so /admin's own "not attached to a restaurant" guard below must
+  // never apply to this account. Bounce them to their real space instead of
+  // auto-provisioning a membership just to satisfy this page.
+  useEffect(() => {
+    if (!loading && user && isSuperAdmin && !restaurantId) {
+      navigate({ to: "/super-admin", replace: true });
+    }
+  }, [loading, user, isSuperAdmin, restaurantId, navigate]);
   useEffect(() => {
     // Only hydrate the form from server data on first load or when switching
     // to a different restaurant. Re-syncing on every refetch (e.g. after an
@@ -370,7 +376,11 @@ export default function AdminPage() {
       await queryClient.invalidateQueries({ queryKey: ["menu-data", data.restaurant.slug] });
   };
   const restaurant = data?.restaurant ?? null;
-  const publicHref = restaurant?.slug ? `/r/${restaurant.slug}` : "/";
+  // Reuses the same slug/custom-domain resolution as the storefront's own SEO
+  // canonical URL (src/lib/seo.ts) instead of a hand-rolled path, and never
+  // falls back to "/" (the SAOVIA Food B2B homepage since Phase 3U) when a
+  // tenant has no usable slug yet -- null means "no public storefront to show".
+  const publicHref = restaurant?.slug ? tenantCanonicalUrl(restaurant, null) : null;
   const mapPreview = mapsUrl(restaurantForm);
 
   const categoryCounts = useMemo(() => {
@@ -393,6 +403,7 @@ export default function AdminPage() {
 
   if (loading) return <p className="p-10 text-sm text-muted-foreground">Chargement...</p>;
   if (!user) return null;
+  if (isSuperAdmin && !restaurantId) return null; // redirecting to /super-admin, see effect above
   if (!restaurantId)
     return (
       <SimpleAccess
@@ -541,11 +552,7 @@ export default function AdminPage() {
       sort_order: Number(itemForm.position) || 0,
       is_daily_menu: itemForm.daily,
     };
-    // Tracked products: is_available is stock-controlled server-side, so a stale
-    // form value must never overwrite it here (see ProductStockField / StockPanel).
-    if (!(editingItem && editingItemTracking)) {
-      payload["is_available"] = itemForm.available;
-    }
+    payload["is_available"] = itemForm.available;
     let productId: string | null = editingItem?.id ?? null;
     if (editingItem) {
       const { error } = await supabase
@@ -594,7 +601,6 @@ export default function AdminPage() {
     setBusy(false);
     toast.success(editingItem ? "Plat mis à jour" : "Plat ajouté");
     setEditingItem(null);
-    setEditingItemTracking(false);
     setItemDialogOpen(false);
     setItemPreview(null);
     setExistingPromotion(null);
@@ -773,10 +779,6 @@ export default function AdminPage() {
   async function toggleItemAvailability(row: DbMenuItem): Promise<void> {
     const rid = restaurantId;
     if (!rid || togglingItemIds.has(row.id)) return;
-    if (trackedProductIds.has(row.id)) {
-      toast.error("Ce plat est contrôlé automatiquement par le stock. Gérez sa disponibilité depuis l'onglet Stock.");
-      return;
-    }
     setTogglingItemIds((current) => new Set(current).add(row.id));
     const nextAvailable = !row.available;
     const { error } = await supabase
@@ -798,17 +800,29 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-[calc(76px+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:py-8 lg:pb-8">
+    <main className="mx-auto max-w-7xl px-4 pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(1.5rem+max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)))] sm:px-6 lg:pb-8 lg:pt-[calc(2rem+max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)))]">
       <Toaster />
-      <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6">
+      {orderNotificationsEnabled && (
+        <RealtimeOrdersBubble
+          orders={ordersAlert.orders}
+          newOrderIds={ordersAlert.newOrderIds}
+          acknowledgeOrder={ordersAlert.acknowledgeOrder}
+          connectionState={ordersAlert.connectionState}
+          onOpenOrders={(orderId) => {
+            setTab("commandes");
+            if (orderId) setPendingOrderDetailId(orderId);
+          }}
+        />
+      )}
+      <div>
         <AdminSidebar
           items={ADMIN_NAV_ITEMS}
           activeValue={tab}
           onSelect={setTab}
           pendingCount={ordersAlert.pendingCount}
         />
-        <div className="min-w-0">
-          <div className="mb-4 flex items-center justify-between gap-3 lg:hidden">
+        <div className="min-w-0 lg:ml-[calc(260px+1.5rem)]">
+          <div className="mb-3 flex items-center justify-between gap-3 lg:hidden">
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
@@ -817,9 +831,9 @@ export default function AdminPage() {
             >
               <MenuIcon className="h-5 w-5" aria-hidden="true" />
             </button>
-            <p className="min-w-0 truncate text-center font-display text-sm font-bold tracking-tight">
+            <p className="min-w-0 truncate text-center font-display text-base font-extrabold tracking-tight">
               SAOVIA{" "}
-              <span className="text-[0.6rem] font-semibold uppercase tracking-[0.25em] text-primary">
+              <span className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-primary">
                 Food Partner
               </span>
             </p>
@@ -831,7 +845,8 @@ export default function AdminPage() {
               canManageMenu={canManageMenu}
               busy={availabilityBusy}
               onToggle={handleToggleOpen}
-              className="mb-4 w-full justify-between lg:hidden"
+              description={availability.is_open ? "Votre restaurant est en ligne" : undefined}
+              className="mb-3 w-full justify-between lg:hidden"
             />
           )}
           <header className="mb-6 hidden flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6 lg:flex">
@@ -893,7 +908,13 @@ export default function AdminPage() {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    onClick={() => window.open(publicHref, "_blank", "noopener,noreferrer")}
+                    onClick={() => {
+                      if (!publicHref) {
+                        toast.error("Aucune vitrine publique n'est encore configurée pour ce restaurant.");
+                        return;
+                      }
+                      window.open(publicHref, "_blank", "noopener,noreferrer");
+                    }}
                   >
                     Voir mon site
                   </DropdownMenuItem>
@@ -922,7 +943,14 @@ export default function AdminPage() {
               />
             </TabsContent>
             <TabsContent value="commandes">
-              <OrdersPanel restaurantId={restaurantId} restaurant={restaurant} {...ordersAlert} />
+              <OrdersPanel
+                restaurantId={restaurantId}
+                restaurant={restaurant}
+                onBack={() => setTab("accueil")}
+                initialDetailOrderId={pendingOrderDetailId}
+                onInitialDetailHandled={() => setPendingOrderDetailId(null)}
+                {...ordersAlert}
+              />
             </TabsContent>
             <TabsContent value="clients">
               <CustomersPanel restaurantId={restaurantId} currency={restaurant?.currency ?? DEFAULT_CURRENCY_CODE} />
@@ -965,14 +993,12 @@ export default function AdminPage() {
                   currency={restaurant?.currency ?? DEFAULT_CURRENCY_CODE}
                   busy={busy}
                   togglingItemIds={togglingItemIds}
-                  trackedProductIds={trackedProductIds}
                   search={search}
                   setSearch={setSearch}
                   categoryFilter={categoryFilter}
                   setCategoryFilter={setCategoryFilter}
                   onAdd={() => {
                     setEditingItem(null);
-                    setEditingItemTracking(false);
                     setItemPreview(null);
                     setExistingPromotion(null);
                     setItemForm(
@@ -985,7 +1011,6 @@ export default function AdminPage() {
                   }}
                   onEdit={(row) => {
                     setEditingItem(row);
-                    setEditingItemTracking(trackedProductIds.has(row.id));
                     setExistingPromotion(null);
                     setItemForm({
                       name: row.name,
@@ -1009,17 +1034,6 @@ export default function AdminPage() {
                   onToggleAvailability={(row) => void toggleItemAvailability(row)}
                 />
               </Card>
-            </TabsContent>
-            <TabsContent value="stock">
-              {restaurantId && (
-                <StockPanel
-                  restaurantId={restaurantId}
-                  products={data?.rows ?? []}
-                  categories={data?.categories ?? []}
-                  canManage={canManageMenu}
-                  onChanged={onStockChanged}
-                />
-              )}
             </TabsContent>
             <TabsContent value="promotions" className="space-y-6">
               <div className="inline-flex rounded-full border border-border bg-muted p-1">
@@ -1081,6 +1095,13 @@ export default function AdminPage() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setSettingsSubTab("histoire")}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${settingsSubTab === "histoire" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+                >
+                  Notre histoire
+                </button>
+                <button
+                  type="button"
                   onClick={() => setSettingsSubTab("contact")}
                   className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${settingsSubTab === "contact" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
                 >
@@ -1104,6 +1125,7 @@ export default function AdminPage() {
                     </p>
                   </Card>
                   <FulfillmentSettingsCard restaurantId={restaurantId} />
+                  <OrderNotificationsCard restaurantId={restaurantId} />
                   <CurrencyCard
                     restaurantId={restaurantId}
                     currentCurrency={restaurant?.currency ?? DEFAULT_CURRENCY_CODE}
@@ -1210,6 +1232,9 @@ export default function AdminPage() {
                 </div>
               </Card>
               </div>
+              )}
+              {settingsSubTab === "histoire" && (
+                <AboutSectionCard restaurantId={restaurantId} restaurant={restaurant} />
               )}
               {settingsSubTab === "contact" && (
               <div className="grid gap-6 lg:grid-cols-2">
@@ -1358,6 +1383,7 @@ export default function AdminPage() {
         onSelect={setTab}
         pendingCount={ordersAlert.pendingCount}
         restaurantName={restaurant?.name ?? "Restaurant"}
+        restaurantLogoUrl={restaurant?.logo_url ?? null}
         onLogout={() => {
           void supabase.auth.signOut();
           navigate({ to: "/auth", replace: true });
@@ -1378,7 +1404,6 @@ export default function AdminPage() {
                 setAddSheetOpen(false);
                 setTab("menu");
                 setEditingItem(null);
-                setEditingItemTracking(false);
                 setItemPreview(null);
                 setExistingPromotion(null);
                 setItemForm(
@@ -1594,13 +1619,9 @@ export default function AdminPage() {
               <label className="flex items-center gap-2 text-sm">
                 <Switch
                   checked={itemForm.available}
-                  disabled={editingItemTracking}
                   onCheckedChange={(v) => setItemForm((c) => ({ ...c, available: v }))}
                 />{" "}
                 Disponible
-                {editingItemTracking && (
-                  <span className="text-xs text-muted-foreground">(contrôlé par le stock)</span>
-                )}
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <Switch
@@ -1616,15 +1637,6 @@ export default function AdminPage() {
                 restaurantId={restaurantId}
                 currency={restaurant?.currency ?? DEFAULT_CURRENCY_CODE}
                 productId={editingItem?.id ?? null}
-              />
-            )}
-
-            {restaurantId && (
-              <ProductStockField
-                restaurantId={restaurantId}
-                productId={editingItem?.id ?? null}
-                onTrackingChange={setEditingItemTracking}
-                onChanged={onStockChanged}
               />
             )}
           </div>
@@ -1699,7 +1711,7 @@ function SimpleAccess({
   title: string;
   message: string;
   email: string;
-  publicHref?: string;
+  publicHref?: string | null;
   onLogout: () => Promise<void>;
 }) {
   return (
@@ -1730,6 +1742,21 @@ function SimpleAccess({
 type NavItem = { value: string; label: string; icon: LucideIcon };
 
 /**
+ * Presentation-only grouping of ADMIN_NAV_ITEMS for the mobile drawer's
+ * section headers -- purely cosmetic (labels/order/values are still driven
+ * entirely by ADMIN_NAV_ITEMS; a value missing here just renders without a
+ * section, it's never dropped). Desktop's AdminSidebar intentionally stays
+ * flat/ungrouped, so this constant is only read by NavItemsList's "mobile"
+ * variant.
+ */
+const MOBILE_NAV_SECTIONS: { title: string; values: readonly string[] }[] = [
+  { title: "ACTIVITÉ", values: ["accueil", "commandes", "clients", "livreurs"] },
+  { title: "CATALOGUE", values: ["menu", "promotions"] },
+  { title: "DÉVELOPPEMENT", values: ["marketing", "statistiques"] },
+  { title: "GESTION", values: ["finances", "avis", "settings"] },
+];
+
+/**
  * The one navigationItems renderer shared by the desktop sidebar and the
  * mobile drawer (see MobileNavSheet below) -- both pass the same
  * ADMIN_NAV_ITEMS array and the same `tab` state/setter, so routes, active
@@ -1741,12 +1768,75 @@ function NavItemsList({
   activeValue,
   onSelect,
   pendingCount,
+  variant = "desktop",
 }: {
   items: readonly NavItem[];
   activeValue: string;
   onSelect: (value: string) => void;
   pendingCount: number;
+  /** "mobile" reskins this list for the navy MobileNavSheet without touching the desktop AdminSidebar's rendering (default). */
+  variant?: "desktop" | "mobile";
 }) {
+  if (variant === "mobile") {
+    const byValue = new Map(items.map((item) => [item.value, item]));
+    return (
+      <nav>
+        {MOBILE_NAV_SECTIONS.map((section, sectionIndex) => {
+          const sectionItems = section.values
+            .map((value) => byValue.get(value))
+            .filter((item): item is NavItem => Boolean(item));
+          if (sectionItems.length === 0) return null;
+          return (
+            <div key={section.title}>
+              <div className={`mb-1.5 flex items-center gap-2 px-1 ${sectionIndex === 0 ? "mt-0" : "mt-3.5"}`}>
+                <span className="shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#AEBBD0] opacity-80">
+                  {section.title}
+                </span>
+                <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+              </div>
+              <div className="space-y-0.5">
+                {sectionItems.map((item) => {
+                  const active = activeValue === item.value;
+                  const badgeCount = item.value === "commandes" ? pendingCount : 0;
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => onSelect(item.value)}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-[48px] w-full items-center gap-3 rounded-[14px] border px-3.5 py-2 text-left text-[15px] transition-colors duration-150 ${
+                        active
+                          ? "border-[#FF6B22] bg-[rgba(255,107,34,0.08)] font-bold text-[#FF6B22]"
+                          : "border-transparent font-semibold text-white hover:bg-white/[0.06]"
+                      }`}
+                    >
+                      {/* Fixed-width wrapper (not just a fixed-size icon) so every
+                          label starts on the exact same vertical line regardless
+                          of which lucide icon a given item uses. */}
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                        <item.icon
+                          className={`h-[21px] w-[21px] ${active ? "text-[#FF6B22]" : "text-[#AEBBD0]"}`}
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      {badgeCount > 0 && (
+                        <span className="grid h-[22px] min-w-[22px] shrink-0 place-items-center rounded-full bg-[#FF6B22] px-1 text-[11px] font-extrabold text-white">
+                          {badgeCount > 9 ? "9+" : badgeCount}
+                        </span>
+                      )}
+                      {active && <ChevronRight className="h-4 w-4 shrink-0 text-[#FF6B22]" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </nav>
+    );
+  }
   return (
     <nav className="space-y-1">
       {items.map((item) => {
@@ -1781,6 +1871,14 @@ function NavItemsList({
  * render the same ADMIN_NAV_ITEMS array via NavItemsList and drive the same
  * `tab` state, so they never drift apart.
  *
+ * `lg:fixed lg:inset-y-0 lg:left-0` pins this to the viewport itself (not
+ * the scrolling document), so it can never drift with page scroll the way
+ * `position: sticky` could once its grid-item container ran out of height.
+ * Only the nav list gets `min-h-0 flex-1 overflow-y-auto` -- the branding
+ * header and the WhatsApp footer stay put, and the list only ever grows a
+ * scrollbar on a viewport too short to fit it, instead of the whole card
+ * carrying its own always-clipped scroll region.
+ *
  * Dark surface uses `bg-cocoa` -- the same dark, low-chroma shade of the
  * brand hue already defined in styles.css and already used elsewhere (the
  * public footer) -- rather than the tenant's `--primary` itself, so a
@@ -1800,25 +1898,27 @@ function AdminSidebar({
   pendingCount: number;
 }) {
   return (
-    <aside className="hidden lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
-      <div className="flex flex-col gap-4 rounded-3xl bg-cocoa p-4 text-cocoa-foreground shadow-sm">
-        <div className="px-2 pt-1">
+    <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-50 lg:flex lg:w-[260px] lg:flex-col lg:bg-cocoa lg:text-cocoa-foreground lg:shadow-sm">
+      <div className="flex h-full min-h-0 flex-col gap-4 p-4">
+        <div className="shrink-0 px-2 pt-1">
           <p className="font-display text-xl font-bold tracking-tight">SAOVIA</p>
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-primary">
             Food Partner
           </p>
         </div>
-        <NavItemsList
-          items={items}
-          activeValue={activeValue}
-          onSelect={onSelect}
-          pendingCount={pendingCount}
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <NavItemsList
+            items={items}
+            activeValue={activeValue}
+            onSelect={onSelect}
+            pendingCount={pendingCount}
+          />
+        </div>
         <a
           href={SAOVIA_WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 flex items-start gap-3 rounded-2xl bg-cocoa-foreground/10 p-4 text-sm transition-colors hover:bg-cocoa-foreground/15"
+          className="mt-2 flex shrink-0 items-start gap-3 rounded-2xl bg-cocoa-foreground/10 p-4 text-sm transition-colors hover:bg-cocoa-foreground/15"
         >
           <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
           <span>
@@ -1835,12 +1935,19 @@ function AdminSidebar({
 
 const BOTTOM_NAV_TAB_VALUES = ["accueil", "commandes", "statistiques"] as const;
 
+/** Horizontal drag distance (px) past which a left-swipe releases into a close instead of springing back. */
+const DRAWER_SWIPE_CLOSE_THRESHOLD = -80;
+/** Ignore tiny finger jitter before committing to either an horizontal (swipe) or vertical (scroll) gesture. */
+const DRAWER_SWIPE_LOCK_DISTANCE = 8;
+
 /**
- * Mobile drawer -- a Radix Dialog under the hood (via the existing Sheet
- * component), which already gives us the overlay, the Escape/overlay-click
- * close, the slide-in animation and correct z-index layering for free. Same
- * ADMIN_NAV_ITEMS + NavItemsList as the desktop sidebar (single source of
- * navigation), just themed and laid out for a slide-in panel.
+ * Mobile drawer -- navy/orange SAOVIA Food Partner identity, distinct from
+ * the desktop AdminSidebar's brown/cocoa surface (see the "mobile" variant
+ * of NavItemsList). Still a Radix Dialog under the hood via the shared Sheet
+ * component (overlay, Escape/overlay-click close, portal/z-index all come
+ * from there), so only presentation and the swipe-to-close gesture are
+ * custom here -- same ADMIN_NAV_ITEMS + NavItemsList as the desktop sidebar
+ * (single source of navigation, routes and RBAC never diverge).
  */
 function MobileNavSheet({
   open,
@@ -1850,6 +1957,7 @@ function MobileNavSheet({
   onSelect,
   pendingCount,
   restaurantName,
+  restaurantLogoUrl,
   onLogout,
 }: {
   open: boolean;
@@ -1859,24 +1967,89 @@ function MobileNavSheet({
   onSelect: (value: string) => void;
   pendingCount: number;
   restaurantName: string;
+  restaurantLogoUrl: string | null;
   onLogout: () => void;
 }) {
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const gestureRef = useRef<{ startX: number; startY: number; axis: "x" | "y" | null } | null>(null);
+
+  useEffect(() => {
+    if (open) setDragX(0);
+  }, [open]);
+
+  function handleTouchStart(e: React.TouchEvent) {
+    const t = e.touches[0];
+    if (!t) return;
+    gestureRef.current = { startX: t.clientX, startY: t.clientY, axis: null };
+  }
+  function handleTouchMove(e: React.TouchEvent) {
+    const g = gestureRef.current;
+    const t = e.touches[0];
+    if (!g || !t) return;
+    const dx = t.clientX - g.startX;
+    const dy = t.clientY - g.startY;
+    if (g.axis === null) {
+      if (Math.abs(dx) < DRAWER_SWIPE_LOCK_DISTANCE && Math.abs(dy) < DRAWER_SWIPE_LOCK_DISTANCE) return;
+      g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+    if (g.axis !== "x") return;
+    if (dx < 0) {
+      setIsDragging(true);
+      setDragX(dx);
+    }
+  }
+  function handleTouchEnd() {
+    const g = gestureRef.current;
+    gestureRef.current = null;
+    if (!g || g.axis !== "x") {
+      setIsDragging(false);
+      return;
+    }
+    setIsDragging(false);
+    if (dragX < DRAWER_SWIPE_CLOSE_THRESHOLD) {
+      setDragX(-9999);
+      onOpenChange(false);
+    } else {
+      setDragX(0);
+    }
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="left"
-        className="flex w-[82%] max-w-xs flex-col gap-0 border-none bg-cocoa p-0 text-cocoa-foreground [&>button]:text-cocoa-foreground [&>button]:hover:bg-cocoa-foreground/10 [&>button]:focus:ring-cocoa-foreground/40"
+        overlayClassName="bg-[rgba(0,0,0,0.45)] backdrop-blur-[2px]"
+        closeButtonLabel="Fermer le menu"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        style={
+          isDragging
+            ? { transform: `translateX(${dragX}px)`, transition: "none" }
+            : dragX !== 0
+              ? { transform: `translateX(${dragX}px)` }
+              : undefined
+        }
+        className="flex w-[min(88vw,390px)] flex-col gap-0 border-none bg-[#071B3A] p-0 text-white shadow-2xl transition-transform duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=open]:duration-[260ms] data-[state=closed]:duration-[220ms] [&>button]:right-4 [&>button]:top-[calc(1rem_+_env(safe-area-inset-top))] [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:border [&>button]:border-white/15 [&>button]:bg-transparent [&>button]:opacity-100 [&>button]:ring-offset-transparent [&>button:hover]:bg-white/10 [&>button:focus-visible]:ring-white/30 [&>button>svg]:h-5 [&>button>svg]:w-5 [&>button>svg]:text-white"
       >
-        <SheetHeader className="px-5 pb-2 pt-6 text-left">
-          <SheetTitle className="font-display text-xl font-bold tracking-tight text-cocoa-foreground">
-            SAOVIA
-            <span className="ml-2 align-middle text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-primary">
-              Food Partner
-            </span>
+        <SheetHeader
+          className="shrink-0 px-6 pb-4 text-left"
+          style={{ paddingTop: "calc(1.5rem + env(safe-area-inset-top))" }}
+        >
+          <SheetTitle asChild>
+            <div>
+              <p className="font-display text-2xl font-extrabold leading-tight tracking-tight text-white">SAOVIA</p>
+              <p className="mt-1 text-xs font-extrabold uppercase tracking-[0.25em] text-[#FF6B22]">Food Partner</p>
+              <p className="mt-2.5 text-[13px] font-medium normal-case tracking-normal text-[#AEBBD0]/75">
+                Pilotez. Servez. Développez.
+              </p>
+            </div>
           </SheetTitle>
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto px-3 pb-4 pt-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-[14px] pb-3 pt-1 [scrollbar-width:thin]">
           <NavItemsList
+            variant="mobile"
             items={items}
             activeValue={activeValue}
             onSelect={(value) => {
@@ -1886,16 +2059,42 @@ function MobileNavSheet({
             pendingCount={pendingCount}
           />
         </div>
-        <div className="space-y-1 border-t border-cocoa-foreground/10 p-3">
-          <p className="truncate px-3.5 py-1 text-xs text-cocoa-foreground/60">{restaurantName}</p>
+        <div
+          className="shrink-0 border-t border-white/10 px-[14px] pt-[10px]"
+          style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
+        >
+          {/* Single account card -- also the drawer's only sign-out affordance
+              (no separate logout button anymore, per the "un seul point de
+              déconnexion" requirement). restaurantName/restaurantLogoUrl stay
+              fully dynamic props, never hardcoded. */}
           <button
             type="button"
             onClick={onLogout}
-            className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-sm font-medium text-cocoa-foreground/75 transition-colors hover:bg-cocoa-foreground/10 hover:text-cocoa-foreground"
+            aria-label={`Se déconnecter -- ${restaurantName}`}
+            className="group flex h-16 w-full items-center gap-3 rounded-[18px] border border-white/[0.14] bg-white/[0.05] px-3 py-2 text-left transition-colors hover:border-[#FF6B22]/40 hover:bg-white/[0.08] active:bg-white/[0.1]"
           >
-            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Déconnexion
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/10">
+              {restaurantLogoUrl ? (
+                <img src={restaurantLogoUrl} alt="" className="h-full w-full object-contain" />
+              ) : (
+                <Store className="h-4 w-4 text-[#AEBBD0]" aria-hidden="true" />
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-white">{restaurantName}</span>
+              <span className="block truncate text-xs text-[#AEBBD0]/80">Session active</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-1.5 text-[#AEBBD0] transition-colors group-hover:text-[#FF6B22]">
+              <span className="text-xs font-medium">Déconnexion</span>
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </span>
           </button>
+          <div className="mt-2.5 border-t border-white/[0.06] pt-2.5 text-center">
+            <p className="text-[10.5px] font-medium text-[#AEBBD0] opacity-60">SAOVIA FOOD</p>
+            <p className="mt-0.5 text-[10.5px] font-medium text-[#AEBBD0] opacity-60">
+              Votre restaurant, mieux piloté.
+            </p>
+          </div>
         </div>
       </SheetContent>
     </Sheet>
@@ -2001,23 +2200,29 @@ function AvailabilityToggleControl({
   busy,
   onToggle,
   className = "",
+  description,
 }: {
   availability: RestaurantAvailability;
   canManageMenu: boolean;
   busy: boolean;
   onToggle: (next: boolean) => void;
   className?: string;
+  /** Optional second line under the Ouvert/Fermé label -- omitted by every existing call site except the mobile dashboard one, so this is purely additive. */
+  description?: string | undefined;
 }) {
   const isOpen = availability.is_open;
   return (
     <div
-      className={`inline-flex items-center gap-3 rounded-2xl border px-4 py-2.5 ${
+      className={`inline-flex items-center gap-3 rounded-2xl border px-4 py-2 ${
         isOpen ? "border-emerald-200 bg-emerald-50" : "border-destructive/20 bg-destructive/5"
       } ${className}`}
     >
-      <span className={`flex items-center gap-1.5 text-sm font-semibold ${isOpen ? "text-emerald-700" : "text-destructive"}`}>
-        <span aria-hidden="true">{isOpen ? "🟢" : "🔴"}</span>
-        {isOpen ? "Ouvert" : "Fermé"}
+      <span className="flex min-w-0 flex-col">
+        <span className={`flex items-center gap-1.5 text-base font-bold ${isOpen ? "text-emerald-700" : "text-destructive"}`}>
+          <span aria-hidden="true">{isOpen ? "🟢" : "🔴"}</span>
+          {isOpen ? "Ouvert" : "Fermé"}
+        </span>
+        {description && <span className="mt-0.5 truncate text-xs font-normal text-emerald-700/80">{description}</span>}
       </span>
       <Switch
         checked={isOpen}
@@ -2204,7 +2409,6 @@ function MenuItemsPanel({
   currency,
   busy,
   togglingItemIds,
-  trackedProductIds,
   search,
   setSearch,
   categoryFilter,
@@ -2219,8 +2423,6 @@ function MenuItemsPanel({
   currency: string;
   busy: boolean;
   togglingItemIds: Set<string>;
-  /** Products whose availability is stock-controlled: the manual switch is disabled for these (see StockPanel / ProductStockField). */
-  trackedProductIds: Set<string>;
   search: string;
   setSearch: (v: string) => void;
   categoryFilter: string;
@@ -2274,7 +2476,6 @@ function MenuItemsPanel({
             ? supabase.storage.from(MENU_BUCKET).getPublicUrl(row.image_path).data.publicUrl
             : null;
           const toggling = togglingItemIds.has(row.id);
-          const tracked = trackedProductIds.has(row.id);
           return (
             <div
               key={row.id}
@@ -2309,15 +2510,15 @@ function MenuItemsPanel({
               </div>
               <label
                 className="flex shrink-0 flex-col items-center gap-1 text-[0.65rem] font-medium text-muted-foreground"
-                title={tracked ? "Contrôlé automatiquement par le stock" : row.available ? "Masquer ce plat" : "Afficher ce plat"}
+                title={row.available ? "Masquer ce plat" : "Afficher ce plat"}
               >
                 <Switch
                   checked={row.available}
-                  disabled={busy || toggling || tracked}
+                  disabled={busy || toggling}
                   onCheckedChange={() => onToggleAvailability(row)}
                   aria-label={row.available ? "Masquer ce plat" : "Afficher ce plat"}
                 />
-                {tracked ? "Stock" : row.available ? "Afficher" : "Masqué"}
+                {row.available ? "Afficher" : "Masqué"}
               </label>
               <div className="flex shrink-0 items-center gap-1">
                 <Button
