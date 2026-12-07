@@ -240,7 +240,7 @@ export function TenantStorefront({ slug }: { slug: string }) {
             {!hasMenu ? <TenantEmptyMenuState /> : items.length === 0 ? (
               <p className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">Aucun plat ne correspond à votre recherche.</p>
             ) : (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{items.map((item) => <TenantProductCard key={item.id} item={item} currency={restaurant.currency} onOpen={setOpenItem} />)}</div>
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">{items.map((item) => <TenantProductCard key={item.id} item={item} currency={restaurant.currency} onOpen={setOpenItem} />)}</div>
             )}
           </div>
         </section>

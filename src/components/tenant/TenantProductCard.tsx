@@ -75,35 +75,35 @@ export function TenantProductCard({
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-stone-200 to-stone-300" />
         )}
-        <FavoriteButton itemId={item.id} className="absolute right-3 top-3" />
-        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+        <FavoriteButton itemId={item.id} className="absolute right-2 top-2 sm:right-3 sm:top-3" />
+        <div className="absolute left-2 top-2 flex flex-col sm:left-3 sm:top-3 items-start gap-1.5">
           {item.featured && (
-            <span className="rounded-full bg-gold px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-gold-foreground shadow-sm">
+            <span className="rounded-full bg-gold px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wide text-gold-foreground shadow-sm">
               Populaire
             </span>
           )}
           {promotion && (
-            <span className="rounded-full bg-primary px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-primary-foreground shadow-sm">
+            <span className="rounded-full bg-primary px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-primary-foreground shadow-sm">
               {getPromotionBadgeLabel(promotion, currency)}
             </span>
           )}
         </div>
       </div>
-      <div className="space-y-1.5 p-4">
+      <div className="space-y-1 p-2.5 sm:space-y-1.5 sm:p-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="line-clamp-1 font-semibold">{item.name}</h3>
+          <h3 className="line-clamp-1 text-sm font-semibold sm:text-base">{item.name}</h3>
           {prepTimeLabel && <span className="shrink-0 text-[0.7rem] font-medium text-muted-foreground">{prepTimeLabel}</span>}
         </div>
-        <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
-        <div className="flex items-center justify-between pt-1">
+        <p className="line-clamp-2 text-xs text-muted-foreground sm:text-sm">{item.description}</p>
+        <div className="flex flex-wrap items-center justify-between gap-1 pt-1">
           {item.available ? (
             hasPriceDiscount ? (
               <span className="flex flex-col">
-                <span className="text-base font-bold text-primary">{formatMoney(promotion!.final_price, currency)}</span>
+                <span className="text-sm font-bold text-[#C26A00] sm:text-base">{formatMoney(promotion!.final_price, currency)}</span>
                 <span className="text-xs font-medium text-muted-foreground line-through">{formatMoney(item.price!, currency)}</span>
               </span>
             ) : (
-              <span className="text-base font-bold text-primary">{item.price === null ? "À confirmer" : formatMoney(item.price, currency)}</span>
+              <span className="text-sm font-bold text-[#C26A00] sm:text-base">{item.price === null ? "À confirmer" : formatMoney(item.price, currency)}</span>
             )
           ) : (
             <span className="rounded-full bg-muted px-2 py-1 text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground">Indisponible</span>
