@@ -71,7 +71,7 @@ export function NotificationPermissionCard() {
 
           {needsIosInstallFirst ? (
             <p className="mt-3 text-xs text-muted-foreground">
-              Pour activer les notifications sur iPhone, installez d'abord SAOVIA Food sur votre
+              Pour activer les notifications sur iPhone, installez d'abord Pacha traiteur sur votre
               écran d'accueil (bouton Partager puis « Sur l'écran d'accueil »).
             </p>
           ) : status === "denied" ? (
