@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RESTAURANT_SLUG } from "@/lib/restaurant";
 import { useEffect, useState } from "react";
 import { MapPin, Navigation, Phone } from "lucide-react";
-import { fetchMenuData, useMenuData, type MenuData } from "@/lib/menu-db";
+import { MENU_BUCKET, fetchMenuData, useMenuData, type MenuData } from "@/lib/menu-db";
+import { supabase } from "@/integrations/supabase/client";
 import { formatMoney } from "@/lib/currency";
 import { buildBreadcrumbJsonLd, buildMenuJsonLd, buildRestaurantJsonLd, buildTenantHeadMeta, jsonLdMetaEntry, tenantCanonicalUrl } from "@/lib/seo";
 import { DEFAULT_DELIVERY_FEE_FALLBACK } from "@/lib/deliveryPricing";
@@ -202,7 +203,11 @@ export function TenantStorefront({ slug }: { slug: string }) {
 
   const { restaurant, settings } = data;
   const hasMenu = data.categories.length > 0 || data.rows.length > 0;
-  const categoryImage = (catId: string) => data.items.find((i) => i.category === catId && i.image)?.image;
+  const categoryImage = (catId: string) => {
+    const cat = data.categories.find((c) => slugify(c.label) === catId);
+    if (cat?.image_path) return supabase.storage.from(MENU_BUCKET).getPublicUrl(cat.image_path).data.publicUrl;
+    return data.items.find((i) => i.category === catId && i.image)?.image;
+  };
   const tabs = [{ id: "tous", label: "Tous" }, ...data.categories.map((c) => ({ id: slugify(c.label), label: c.label, image: categoryImage(slugify(c.label)) }))];
   const categoryLabelById = new Map(tabs.map((t) => [t.id, t.label]));
   const suggestions = Array.from(new Set([...data.categories.map((c) => c.label), ...data.items.map((i) => i.name)]));

@@ -154,7 +154,7 @@ function readImageDimensions(file: File): Promise<{ width: number; height: numbe
   });
 }
 
-type Cat = { id: string; label: string; position: number };
+type Cat = { id: string; label: string; position: number; image_path?: string | null };
 type RestaurantForm = {
   name: string;
   logo_url: string;
@@ -321,6 +321,7 @@ export default function AdminPage() {
   const [editingCategory, setEditingCategory] = useState<Cat | null>(null);
   const [editingItem, setEditingItem] = useState<DbMenuItem | null>(null);
   const [categoryLabel, setCategoryLabel] = useState("");
+  const [categoryImagePath, setCategoryImagePath] = useState<string | null>(null);
   const [restaurantForm, setRestaurantForm] = useState<RestaurantForm>(emptyRestaurantForm());
   const [itemForm, setItemForm] = useState<ItemForm>(() => emptyItemForm());
   const [itemPreview, setItemPreview] = useState<string | null>(null);
@@ -438,12 +439,13 @@ export default function AdminPage() {
     const result = editingCategory
       ? await supabase
           .from("restaurant_categories")
-          .update({ name: trimmed } as any)
+          .update({ name: trimmed, image_path: categoryImagePath } as any)
           .eq("id", editingCategory.id)
           .eq("restaurant_id", rid)
       : await supabase.from("restaurant_categories").insert({
           restaurant_id: rid,
           name: trimmed,
+          image_path: categoryImagePath,
           slug: `${slugify(trimmed)}-${Date.now().toString(36)}`,
           sort_order: (data?.categories.length ?? 0) + 1,
         } as any);
@@ -455,6 +457,7 @@ export default function AdminPage() {
     toast.success(editingCategory ? "Catégorie mise à jour" : "Catégorie ajoutée");
     setEditingCategory(null);
     setCategoryLabel("");
+    setCategoryImagePath(null);
     setCategoryDialogOpen(false);
     await refresh();
   }
@@ -738,6 +741,34 @@ export default function AdminPage() {
     toast.success("Photo du plat mise à jour");
   }
 
+  /** Recadre la photo en carre 512x512 (taille des tuiles) puis l'envoie. */
+  async function uploadCategoryImage(file: File): Promise<void> {
+    const rid = restaurantId;
+    if (!rid) return;
+    setBusy(true);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const side = Math.min(bitmap.width, bitmap.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas indisponible");
+      ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 512, 512);
+      const blob: Blob = await new Promise((resolve, reject) =>
+        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Conversion impossible"))), "image/jpeg", 0.85),
+      );
+      const path = `${rid}/categories/${Date.now().toString(36)}.jpg`;
+      const { error } = await supabase.storage.from(MENU_BUCKET).upload(path, blob, { upsert: true, contentType: "image/jpeg" });
+      if (error) throw error;
+      setCategoryImagePath(path);
+      toast.success("Photo recadrée et ajoutée");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Impossible d'envoyer la photo");
+    }
+    setBusy(false);
+  }
+
   async function removeCategory(): Promise<void> {
     const rid = restaurantId;
     if (!categoryDelete || !rid) return;
@@ -976,11 +1007,13 @@ export default function AdminPage() {
                   onAdd={() => {
                     setEditingCategory(null);
                     setCategoryLabel("");
+                    setCategoryImagePath(null);
                     setCategoryDialogOpen(true);
                   }}
                   onEdit={(cat) => {
                     setEditingCategory(cat);
                     setCategoryLabel(cat.label);
+                    setCategoryImagePath(cat.image_path ?? null);
                     setCategoryDialogOpen(true);
                   }}
                   onDelete={setCategoryDelete}
@@ -1441,6 +1474,7 @@ export default function AdminPage() {
                 setTab("menu");
                 setEditingCategory(null);
                 setCategoryLabel("");
+                setCategoryImagePath(null);
                 setCategoryDialogOpen(true);
               }}
               className="flex w-full items-center gap-3 rounded-2xl border border-border px-4 py-3.5 text-left text-sm font-medium hover:bg-accent"
@@ -1464,6 +1498,34 @@ export default function AdminPage() {
           </DialogHeader>
           <Field label="Nom">
             <Input value={categoryLabel} onChange={(e) => setCategoryLabel(e.target.value)} />
+          </Field>
+          <Field label="Photo (recadrée en carré, 512 × 512)">
+            <div className="flex items-center gap-3">
+              <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-[22px] border border-border bg-muted text-xs text-muted-foreground">
+                {categoryImagePath ? (
+                  <img src={supabase.storage.from(MENU_BUCKET).getPublicUrl(categoryImagePath).data.publicUrl} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  "Aucune"
+                )}
+              </div>
+              <div className="flex flex-col gap-2">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  disabled={busy}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void uploadCategoryImage(f);
+                    e.target.value = "";
+                  }}
+                />
+                {categoryImagePath && (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setCategoryImagePath(null)}>
+                    Retirer la photo
+                  </Button>
+                )}
+              </div>
+            </div>
           </Field>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCategoryDialogOpen(false)} disabled={busy}>

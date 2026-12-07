@@ -7,6 +7,7 @@ export type DbCategory = {
   id: string;
   label: string;
   position: number;
+  image_path?: string | null;
 };
 
 export type DbMenuItem = {
@@ -150,6 +151,7 @@ type PublicMenuRow = {
     id: string;
     name: string;
     label: string;
+    image_path?: string | null;
     sort_order: number | null;
     position?: number | null;
   }>;
@@ -188,6 +190,7 @@ export async function fetchMenuData(slug: string): Promise<MenuData> {
     id: cat.id,
     label: cat.label ?? cat.name,
     position: cat.position ?? cat.sort_order ?? 0,
+    image_path: cat.image_path ?? null,
   }));
   const list = (payload?.products ?? []).map((row) => ({
     ...row,
@@ -267,7 +270,7 @@ export async function fetchAdminMenuData(restaurantId: string): Promise<AdminMen
         .maybeSingle(),
       supabase
         .from("restaurant_categories")
-        .select("id,name,sort_order")
+        .select("id,name,sort_order,image_path")
         .eq("restaurant_id", restaurantId)
         .order("sort_order", { ascending: true }),
       supabase
@@ -285,6 +288,7 @@ export async function fetchAdminMenuData(restaurantId: string): Promise<AdminMen
     id: cat.id,
     label: cat.name,
     position: cat.sort_order ?? 0,
+    image_path: (cat as { image_path?: string | null }).image_path ?? null,
   }));
 
   const rows: DbMenuItem[] = (productsData ?? []).map((row) => ({
