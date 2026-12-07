@@ -1,0 +1,448 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-cocoa: var(--cocoa);
+  --color-cocoa-foreground: var(--cocoa-foreground);
+  --color-cream: var(--cream);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.975 0.012 85);
+  --foreground: oklch(0.26 0.045 55);
+  --cream: oklch(0.975 0.012 85);
+  --card: oklch(0.992 0.008 85);
+  --card-foreground: oklch(0.26 0.045 55);
+  --popover: oklch(0.992 0.008 85);
+  --popover-foreground: oklch(0.26 0.045 55);
+  --primary: oklch(0.585 0.145 47);
+  --primary-foreground: oklch(0.985 0.01 85);
+  --secondary: oklch(0.94 0.02 80);
+  --secondary-foreground: oklch(0.3 0.05 50);
+  --muted: oklch(0.945 0.016 82);
+  --muted-foreground: oklch(0.5 0.035 60);
+  --accent: oklch(0.93 0.035 80);
+  --accent-foreground: oklch(0.3 0.05 50);
+  --gold: oklch(0.76 0.105 82);
+  --gold-foreground: oklch(0.25 0.05 55);
+  --cocoa: oklch(0.245 0.045 48);
+  --cocoa-foreground: oklch(0.965 0.015 85);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.895 0.022 80);
+  --input: oklch(0.895 0.022 80);
+  --ring: oklch(0.585 0.145 47);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  --background: oklch(0.17 0.022 55);
+  --foreground: oklch(0.96 0.012 85);
+  --card: oklch(0.225 0.026 53);
+  --card-foreground: oklch(0.96 0.012 85);
+  --popover: oklch(0.225 0.026 53);
+  --popover-foreground: oklch(0.96 0.012 85);
+  --primary: oklch(0.64 0.155 47);
+  --primary-foreground: oklch(0.985 0.01 85);
+  --secondary: oklch(0.26 0.028 53);
+  --secondary-foreground: oklch(0.94 0.012 85);
+  --muted: oklch(0.26 0.024 53);
+  --muted-foreground: oklch(0.7 0.025 70);
+  --accent: oklch(0.29 0.032 53);
+  --accent-foreground: oklch(0.94 0.012 85);
+  --gold: oklch(0.78 0.11 82);
+  --gold-foreground: oklch(0.22 0.045 55);
+  --cocoa: oklch(0.245 0.045 48);
+  --cocoa-foreground: oklch(0.965 0.015 85);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.985 0.01 85);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.64 0.155 47);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@utility text-balance-title {
+  text-wrap: balance;
+}
+
+@utility section-pad {
+  padding-block: 4rem;
+  @media (min-width: 768px) {
+    padding-block: 6rem;
+  }
+}
+
+/*
+ * Scoped SAOVIA partner-app brand tokens (/livreur only).
+ *
+ * The app's own :root theme is a warm restaurant gold/cocoa palette shared
+ * by every tenant page -- overriding it globally would restyle the whole
+ * product. These custom properties only take effect inside an element
+ * carrying `.driver-app-theme` (the /livreur route root), so every existing
+ * `bg-primary`/`text-primary`/`rounded-2xl`/etc utility already used across
+ * the driver components picks up the SAOVIA brand values without any class
+ * renaming and without touching :root or .dark.
+ */
+.driver-app-theme {
+  --radius: 0.375rem;
+  --background: #f7f7f8;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #ff5a00;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1f3;
+  --secondary-foreground: #111111;
+  --muted: #f1f1f3;
+  --muted-foreground: #6b6b6b;
+  --accent: #ffede1;
+  --accent-foreground: #ff5a00;
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+  --border: #ececee;
+  --input: #ececee;
+  --ring: #ff5a00;
+}
+
+/*
+ * Scoped SAOVIA Food Partner brand tokens (/auth only). Same isolation
+ * approach as .driver-app-theme above -- only elements under this class pick
+ * up the SAOVIA orange + navy palette, so the rest of the (per-restaurant)
+ * app keeps its own gold/cocoa theme untouched.
+ */
+.food-partner-theme {
+  --background: #faf7f2;
+  --foreground: #14213d;
+  --card: #ffffff;
+  --card-foreground: #14213d;
+  --popover: #ffffff;
+  --popover-foreground: #14213d;
+  --primary: #ff5a00;
+  --primary-foreground: #ffffff;
+  --secondary: #f3eee6;
+  --secondary-foreground: #14213d;
+  --muted: #f3eee6;
+  --muted-foreground: #5b6478;
+  --accent: #ffede1;
+  --accent-foreground: #ff5a00;
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+  --border: #e7e2da;
+  --input: #e7e2da;
+  --ring: #ff5a00;
+}
+
+/*
+ * Printable order ticket (Admin > Commandes > OrderPrintTicket.tsx). The
+ * ticket markup is always present in the DOM but hidden on screen; when
+ * window.print() is called, this @media print block hides every other
+ * element on the page and reveals only the ticket, sized for an 80mm
+ * thermal roll with a max-width so it also prints centered (not clipped
+ * or stretched) on A4.
+ */
+.order-print-ticket {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .order-print-ticket,
+  .order-print-ticket * {
+    visibility: visible;
+  }
+
+  .order-print-ticket {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    background: #fff;
+  }
+
+  .order-print-ticket__inner {
+    width: 76mm;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 3mm 2mm;
+    color: #000;
+    background: #fff;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }
+
+  .order-print-ticket__inner p {
+    margin: 0 0 1mm;
+  }
+
+  .order-print-ticket__header {
+    text-align: center;
+    margin-bottom: 1mm;
+  }
+
+  .order-print-ticket__logo {
+    display: block;
+    max-height: 14mm;
+    max-width: 60mm;
+    margin: 0 auto 1.5mm;
+    filter: grayscale(1);
+  }
+
+  .order-print-ticket__name {
+    font-size: 12pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin: 0 0 0.5mm;
+  }
+
+  .order-print-ticket__order-number {
+    font-size: 11pt;
+    font-weight: 700;
+  }
+
+  .order-print-ticket__rule {
+    border-top: 1px dashed #000;
+    margin: 2mm 0;
+  }
+
+  .order-print-ticket__items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .order-print-ticket__item {
+    margin-bottom: 1.5mm;
+  }
+
+  .order-print-ticket__option {
+    padding-left: 3mm;
+    font-size: 8.5pt;
+  }
+
+  .order-print-ticket__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 3mm;
+    margin: 0 0 0.5mm;
+  }
+
+  .order-print-ticket__row > span:last-child {
+    white-space: nowrap;
+  }
+
+  .order-print-ticket__row--total {
+    border-top: 1px solid #000;
+    margin-top: 1mm;
+    padding-top: 1mm;
+    font-size: 11pt;
+    font-weight: 700;
+  }
+
+  .order-print-ticket__allergy {
+    font-weight: 700;
+  }
+
+  @page {
+    size: 80mm auto;
+    margin: 2mm;
+  }
+}
+
+/*
+ * Printable tenant QR code (Admin > Paramètres > QrCodeCard.tsx). Same
+ * hidden-until-print mechanism as .order-print-ticket above -- always in the
+ * DOM, revealed exclusively inside @media print so window.print() from that
+ * card produces just this A4-friendly sheet.
+ */
+.qr-print-sheet {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .qr-print-sheet,
+  .qr-print-sheet * {
+    visibility: visible;
+  }
+
+  .qr-print-sheet {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    background: #fff;
+  }
+
+  .qr-print-sheet__inner {
+    width: 100mm;
+    max-width: 100%;
+    margin: 40mm auto 0;
+    padding: 8mm;
+    text-align: center;
+    color: #000;
+    background: #fff;
+  }
+
+  .qr-print-sheet__logo {
+    display: block;
+    max-height: 20mm;
+    max-width: 60mm;
+    margin: 0 auto 4mm;
+  }
+
+  .qr-print-sheet__name {
+    font-size: 16pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin: 0 0 6mm;
+  }
+
+  .qr-print-sheet__qr {
+    width: 70mm;
+    height: 70mm;
+    margin: 0 auto;
+  }
+
+  .qr-print-sheet__qr svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .qr-print-sheet__cta {
+    font-size: 12pt;
+    font-weight: 600;
+    margin: 6mm 0 2mm;
+  }
+
+  .qr-print-sheet__url {
+    font-size: 9pt;
+    color: #555;
+    word-break: break-all;
+  }
+
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+}

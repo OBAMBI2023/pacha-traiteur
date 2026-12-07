@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /auth
+Disallow: /commande
+Disallow: /commandes
+Disallow: /livreur
+Disallow: /deliver
+Disallow: /delivery
+
+Sitemap: https://saoviafood.com/sitemap.xml
