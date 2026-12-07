@@ -40,7 +40,7 @@ export function setAutoplayBlockedListener(fn: (() => void) | null): void {
 
 export function getSoundPreference(): boolean {
   if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(SOUND_PREF_KEY) === "true";
+  return window.localStorage.getItem(SOUND_PREF_KEY) !== "false";
 }
 
 export function setSoundPreference(enabled: boolean): void {

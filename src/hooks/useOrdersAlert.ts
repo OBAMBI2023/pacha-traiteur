@@ -50,6 +50,14 @@ export function useOrdersAlert(
     // sound is currently enabled -- so the first real alert never has to
     // wait on a network fetch.
     preloadOrderAudio();
+    // Deverrouille le son des la premiere interaction (clic/toucher) de la session.
+    const unlockOnGesture = () => {
+      void unlockOrderAudio();
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("keydown", unlockOnGesture);
+    };
+    window.addEventListener("pointerdown", unlockOnGesture);
+    window.addEventListener("keydown", unlockOnGesture);
     setAutoplayBlockedListener(() => {
       toast.warning("Le son des commandes est bloqué par le navigateur", {
         id: "order-sound-autoplay-blocked",
@@ -57,7 +65,11 @@ export function useOrdersAlert(
         duration: 8_000,
       });
     });
-    return () => setAutoplayBlockedListener(null);
+    return () => {
+      setAutoplayBlockedListener(null);
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("keydown", unlockOnGesture);
+    };
   }, []);
 
   const onNewOrder = useCallback((order: Order) => {
