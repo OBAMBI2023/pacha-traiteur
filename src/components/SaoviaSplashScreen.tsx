@@ -71,11 +71,11 @@ export function SaoviaSplashScreen() {
       }}
     >
       <img
-        src="/favicon.png"
-        alt="SAOVIA Food"
+        src="/pacha-logo.png"
+        alt="Pacha traiteur"
         width={160}
         height={160}
-        className={`h-32 w-32 object-contain transition-all duration-500 ease-out sm:h-40 sm:w-40 ${
+        className={`h-auto w-56 object-contain transition-all duration-500 ease-out sm:w-72 ${
           entered ? "scale-100 opacity-100" : "scale-90 opacity-0"
         }`}
       />
