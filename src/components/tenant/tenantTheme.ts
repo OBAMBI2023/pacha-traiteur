@@ -15,25 +15,25 @@ import { useEffect } from "react";
  * /r/$slug page isn't mounted.
  */
 const STOREFRONT_VARS: Record<string, string> = {
-  "--background": "oklch(0.98 0.016 70)",
-  "--foreground": "oklch(0.22 0.015 40)",
+  "--background": "#fcfcfc",
+  "--foreground": "#323931",
   "--card": "oklch(1 0 0)",
-  "--card-foreground": "oklch(0.22 0.015 40)",
+  "--card-foreground": "#323931",
   "--popover": "oklch(1 0 0)",
-  "--popover-foreground": "oklch(0.22 0.015 40)",
-  "--primary-foreground": "oklch(0.99 0.005 90)",
-  "--secondary": "oklch(0.93 0.05 75)",
-  "--secondary-foreground": "oklch(0.32 0.06 50)",
-  "--muted": "oklch(0.95 0.012 65)",
-  "--muted-foreground": "oklch(0.52 0.02 45)",
-  "--accent": "oklch(0.93 0.05 75)",
-  "--accent-foreground": "oklch(0.32 0.06 50)",
-  "--border": "oklch(0.91 0.012 60)",
-  "--input": "oklch(0.91 0.012 60)",
+  "--popover-foreground": "#323931",
+  "--primary-foreground": "#323931",
+  "--secondary": "#f3d7ac",
+  "--secondary-foreground": "#323931",
+  "--muted": "#f8ecd7",
+  "--muted-foreground": "#6a6f67",
+  "--accent": "#f3d7ac",
+  "--accent-foreground": "#323931",
+  "--border": "#ecdcbf",
+  "--input": "#ecdcbf",
 };
 
 /** #E53935-family red, used whenever a tenant hasn't set their own primary_color. */
-const DEFAULT_STOREFRONT_PRIMARY = "oklch(0.58 0.22 27)";
+const DEFAULT_STOREFRONT_PRIMARY = "#df994e";
 
 /**
  * `primaryColor` is the tenant's own restaurant_settings.primary_color,

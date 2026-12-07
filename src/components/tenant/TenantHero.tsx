@@ -24,9 +24,12 @@ export function TenantHero({ restaurant }: { restaurant: PublicRestaurant }) {
           Height is derived from the image's own ratio (not a fixed px value),
           so the full banner is always visible instead of being cropped. */}
       <div
-        className={`mx-4 overflow-hidden rounded-3xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] sm:mx-6 ${hasCover ? "" : "bg-gradient-to-br from-primary to-foreground"}`}
+        className={`mx-4 overflow-hidden rounded-3xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] sm:mx-6 ${hasCover ? "" : "flex items-center justify-center bg-[#323931]"}`}
         style={{ aspectRatio: hasCover ? (coverRatio ?? DEFAULT_COVER_RATIO) : DEFAULT_COVER_RATIO }}
       >
+        {!hasCover && (
+          <img src="/pacha-logo.png" alt="Pacha traiteur" className="w-3/5 max-w-md object-contain" />
+        )}
         {hasCover && (
           <img
             src={restaurant.cover_url ?? undefined}
