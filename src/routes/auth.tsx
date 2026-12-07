@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import authHeroImage from "@/assets/saovia-food-auth-hero.png";
-import logoMark from "@/assets/saovia-food-logo.png";
+import logoMark from "@/assets/pacha-logo-dark.png";
 
 const TITLE = "Connexion | Pacha traiteur";
 const DESCRIPTION =
@@ -742,10 +742,7 @@ function AuthPage() {
 function AuthLogo({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <img src={logoMark} alt="" className="h-9 w-9 rounded-full object-cover" />
-      <span className="font-display text-xl font-bold tracking-tight text-foreground">
-        Pacha <span className="text-primary">traiteur</span>
-      </span>
+      <img src={logoMark} alt="Pacha traiteur" className="h-12 w-auto object-contain" />
     </div>
   );
 }
@@ -778,10 +775,7 @@ function AuthBrandPanel() {
       <div className="relative z-10 flex h-full flex-col px-10 py-12 xl:px-14 xl:py-14">
         <div className="max-w-sm">
           <div className="flex items-center gap-2">
-            <img src={logoMark} alt="" className="h-9 w-9 rounded-full object-cover" />
-            <span className="font-display text-xl font-bold tracking-tight text-foreground">
-              Pacha <span className="text-primary">traiteur</span>
-            </span>
+            <img src={logoMark} alt="Pacha traiteur" className="h-14 w-auto object-contain" />
           </div>
 
           <h1 className="mt-8 text-balance font-display text-[clamp(2rem,3.2vw,2.75rem)] font-extrabold leading-[1.1] text-foreground">
