@@ -203,9 +203,9 @@ export default defineConfig({
       //      reliably reproduced for the manifest specifically, hence
       //      keeping both in sync rather than trusting either alone).
       manifest: {
-        name: "SAOVIA Food",
-        short_name: "SAOVIA Food",
-        description: "SAOVIA Food : menu digital, commande en ligne et livraison pour restaurants.",
+        name: "Pacha traiteur",
+        short_name: "Pacha traiteur",
+        description: "Pacha traiteur : commandez en ligne et faites-vous livrer.",
         lang: "fr",
         dir: "ltr",
         display: "standalone",

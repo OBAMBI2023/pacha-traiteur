@@ -11,9 +11,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import authHeroImage from "@/assets/saovia-food-auth-hero.png";
 import logoMark from "@/assets/saovia-food-logo.png";
 
-const TITLE = "Connexion | SAOVIA Food Partner";
+const TITLE = "Connexion | Pacha traiteur";
 const DESCRIPTION =
-  "Accedez a votre espace SAOVIA Food Partner pour gerer votre restaurant, vos commandes et votre menu.";
+  "Accedez a votre espace Pacha traiteur pour gerer votre restaurant, vos commandes et votre menu.";
 
 const PROVISIONING_ERROR =
   "Votre compte est bien authentifié, mais la configuration de votre restaurant n'a pas pu être finalisée. Veuillez réessayer.";
@@ -113,7 +113,7 @@ const BENEFITS = [
   {
     icon: TrendingUp,
     title: "Développez votre activité",
-    description: "Touchez davantage de clients grâce à SAOVIA.",
+    description: "Touchez davantage de clients grâce à Pacha traiteur.",
   },
 ] as const;
 
@@ -711,10 +711,10 @@ function AuthPage() {
             to="/food"
             className="text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            ← Retour à SAOVIA Food
+            ← Retour au site
           </Link>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground/70">
-            <span>© {new Date().getFullYear()} SAOVIA Food — Tous droits réservés</span>
+            <span>© {new Date().getFullYear()} Pacha traiteur — Tous droits réservés</span>
             <span aria-hidden="true">·</span>
             <span>Conditions d&apos;utilisation</span>
             <span aria-hidden="true">·</span>
@@ -744,7 +744,7 @@ function AuthLogo({ className = "" }: { className?: string }) {
     <div className={`flex items-center gap-2 ${className}`}>
       <img src={logoMark} alt="" className="h-9 w-9 rounded-full object-cover" />
       <span className="font-display text-xl font-bold tracking-tight text-foreground">
-        SAOVIA <span className="text-primary">Food</span>
+        Pacha <span className="text-primary">traiteur</span>
       </span>
     </div>
   );
@@ -780,7 +780,7 @@ function AuthBrandPanel() {
           <div className="flex items-center gap-2">
             <img src={logoMark} alt="" className="h-9 w-9 rounded-full object-cover" />
             <span className="font-display text-xl font-bold tracking-tight text-foreground">
-              SAOVIA <span className="text-primary">Food</span>
+              Pacha <span className="text-primary">traiteur</span>
             </span>
           </div>
 
