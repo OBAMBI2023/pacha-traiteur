@@ -2,6 +2,7 @@ import { Minus, Plus } from "lucide-react";
 import { useCart, computeLineKey } from "@/lib/cart";
 import { formatPrepTime, getPromotionBadgeLabel, type MenuItem } from "@/data/menu";
 import { formatMoney } from "@/lib/currency";
+import { FavoriteButton } from "@/components/tenant/TenantPopularSection";
 
 export function TenantProductCard({
   item,
@@ -74,6 +75,7 @@ export function TenantProductCard({
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-stone-200 to-stone-300" />
         )}
+        <FavoriteButton itemId={item.id} className="absolute right-3 top-3" />
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
           {item.featured && (
             <span className="rounded-full bg-gold px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-gold-foreground shadow-sm">

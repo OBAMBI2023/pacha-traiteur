@@ -1,24 +1,43 @@
-import { ArrowRight, Minus, Plus } from "lucide-react";
+import { ArrowRight, Heart, Plus, Clock } from "lucide-react";
 import { useCart, computeLineKey } from "@/lib/cart";
-import type { MenuItem } from "@/data/menu";
+import { formatPrepTime, type MenuItem } from "@/data/menu";
 import { formatMoney } from "@/lib/currency";
+import { useMenuFavorites } from "@/lib/menu-favorites";
 
 function scrollToMenu() {
   document.getElementById("carte")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+export function FavoriteButton({ itemId, className = "" }: { itemId: string; className?: string }) {
+  const { favorites, toggle } = useMenuFavorites();
+  const active = favorites.includes(itemId);
+  return (
+    <button
+      type="button"
+      aria-label={active ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-pressed={active}
+      onClick={(e) => {
+        e.stopPropagation();
+        toggle(itemId);
+      }}
+      className={`grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition-transform active:scale-90 ${className}`}
+    >
+      <Heart className={`h-5 w-5 ${active ? "fill-[#E5484D] text-[#E5484D]" : "text-[#30382F]"}`} />
+    </button>
+  );
+}
+
 function PopularCard({ item, currency, onOpen }: { item: MenuItem; currency: string | null; onOpen: (item: MenuItem) => void }) {
-  const { lines, add, increment, decrement } = useCart();
+  const { add } = useCart();
+  const hasOptions = (item.optionGroups ?? []).length > 0;
+  const prep = formatPrepTime(item.prepTimeMinutes)?.replace("⏱️ ", "");
+  const promo = item.promotion && item.promotion.type !== "free_delivery" && item.price !== null ? item.promotion : null;
 
   function open() {
     if (item.available) onOpen(item);
   }
 
-  const hasOptions = (item.optionGroups ?? []).length > 0;
-  const lineKey = computeLineKey(item.id, []);
-  const qty = !hasOptions ? (lines.find((l) => l.key === lineKey)?.qty ?? 0) : 0;
-
-  function handleQuickAdd(e: React.MouseEvent) {
+  function quickAdd(e: React.MouseEvent) {
     e.stopPropagation();
     if (!item.available) return;
     if (hasOptions) {
@@ -26,16 +45,6 @@ function PopularCard({ item, currency, onOpen }: { item: MenuItem; currency: str
       return;
     }
     add(item, 1);
-  }
-
-  function handleIncrement(e: React.MouseEvent) {
-    e.stopPropagation();
-    increment(lineKey);
-  }
-
-  function handleDecrement(e: React.MouseEvent) {
-    e.stopPropagation();
-    decrement(lineKey);
   }
 
   return (
@@ -51,48 +60,50 @@ function PopularCard({ item, currency, onOpen }: { item: MenuItem; currency: str
           open();
         }
       }}
-      className={`w-[155px] shrink-0 overflow-hidden rounded-2xl border border-border bg-card shadow-[0_4px_16px_rgba(0,0,0,0.08)] ${item.available ? "cursor-pointer" : "cursor-not-allowed opacity-90"}`}
+      className={`flex w-[44vw] min-w-[165px] max-w-[230px] shrink-0 snap-start flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-[0_6px_18px_rgba(0,0,0,0.08)] ${item.available ? "cursor-pointer" : "cursor-not-allowed opacity-90"}`}
     >
-      <div className="relative h-[105px] bg-muted">
-        {item.image ? <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-gradient-to-br from-stone-200 to-stone-300" />}
-        <span className="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-gold-foreground">Populaire</span>
+      <div className="relative aspect-[4/3] bg-muted">
+        {item.image ? (
+          <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover" />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-[#F8ECD8] to-[#EBD3A8]" />
+        )}
+        <FavoriteButton itemId={item.id} className="absolute right-2 top-2" />
       </div>
-      <div className="p-2.5">
-        <h3 className="line-clamp-2 text-sm font-bold text-foreground">{item.name}</h3>
-        {item.description && <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">{item.description}</p>}
-        <div className="mt-2 flex items-center justify-between">
-          <span className="text-base font-extrabold text-primary">{item.price === null ? "À confirmer" : formatMoney(item.price, currency)}</span>
-          {item.available &&
-            (qty > 0 ? (
-              <div className="flex items-center gap-1.5 rounded-full border border-border bg-background px-0.5 py-0.5">
-                <button
-                  type="button"
-                  onClick={handleDecrement}
-                  aria-label="Retirer un article"
-                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-muted text-foreground transition-colors hover:bg-accent"
-                >
-                  <Minus className="h-3 w-3" />
-                </button>
-                <span className="min-w-2.5 text-center text-xs font-bold">{qty}</span>
-                <button
-                  type="button"
-                  onClick={handleIncrement}
-                  aria-label="Ajouter un article"
-                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:opacity-90"
-                >
-                  <Plus className="h-3 w-3" />
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleQuickAdd}
-                aria-label={`Ajouter ${item.name} au panier`}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform hover:scale-105"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            ))}
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <h3 className="line-clamp-1 text-[15px] font-extrabold text-foreground">{item.name}</h3>
+        {item.description && <p className="line-clamp-2 text-xs leading-snug text-muted-foreground">{item.description}</p>}
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
+          <span className="flex flex-col leading-tight">
+            <span className="text-base font-extrabold text-[#C26A00]">
+              {promo ? formatMoney(promo.final_price, currency) : item.price === null ? "À confirmer" : formatMoney(item.price, currency)}
+            </span>
+            {promo && <span className="text-[11px] text-muted-foreground line-through">{formatMoney(item.price!, currency)}</span>}
+          </span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.available ? "bg-[#DDF3D5] text-[#2B6A1E]" : "bg-muted text-muted-foreground"}`}
+          >
+            {item.available ? "● Disponible" : "Indisponible"}
+          </span>
+        </div>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+          {prep ? (
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <Clock className="h-3.5 w-3.5" /> {prep}
+            </span>
+          ) : (
+            <span />
+          )}
+          {item.available && (
+            <button
+              type="button"
+              onClick={quickAdd}
+              aria-label={`Ajouter ${item.name} au panier`}
+              className="inline-flex h-10 items-center gap-1 rounded-full bg-[#F28C00] px-3.5 text-sm font-bold text-white shadow-sm transition-transform active:scale-95"
+            >
+              <Plus className="h-4 w-4" /> Ajouter
+            </button>
+          )}
         </div>
       </div>
     </article>
@@ -112,16 +123,16 @@ export function TenantPopularSection({
   if (featured.length === 0) return null;
 
   return (
-    <section id="populaires" className="bg-background pt-5">
+    <section id="populaires" className="bg-background pt-6">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-extrabold text-foreground">Nos incontournables</h2>
-          <button onClick={scrollToMenu} className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+          <h2 className="font-display text-xl font-extrabold text-foreground">Nos incontournables 🔥</h2>
+          <button onClick={scrollToMenu} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#C26A00]">
             Voir tout <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
-        <div className="-mx-4 mt-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max gap-2.5">
+        <div className="-mx-4 mt-1 snap-x overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <div className="flex w-max gap-3">
             {featured.map((item) => (
               <PopularCard key={item.id} item={item} currency={currency} onOpen={onOpen} />
             ))}

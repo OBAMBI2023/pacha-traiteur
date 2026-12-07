@@ -1,4 +1,4 @@
-import { ChevronRight, MapPin } from "lucide-react";
+import { Bike, ChevronDown, MapPin } from "lucide-react";
 import { useDeliveryLocation } from "@/lib/deliveryLocation";
 
 export function TenantLocationBar() {
@@ -10,14 +10,17 @@ export function TenantLocationBar() {
       type="button"
       onClick={() => openModal()}
       aria-label="Adresse de livraison"
-      className="mx-4 mt-2 hidden w-[calc(100%-2rem)] items-center gap-2.5 rounded-full border border-border bg-card px-4 py-2.5 text-left transition-colors hover:bg-accent lg:flex lg:mx-6 lg:w-[calc(100%-3rem)]"
+      className="relative z-10 mx-4 -mt-6 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl bg-card px-4 py-3 text-left shadow-[0_6px_20px_rgba(0,0,0,0.12)] transition-colors hover:bg-accent sm:mx-6 sm:w-[calc(100%-3rem)] lg:-mt-0 lg:mt-2"
     >
-      <MapPin className="h-4 w-4 shrink-0 text-primary" />
+      <MapPin className="h-6 w-6 shrink-0 text-[#F28C00]" />
       <div className="min-w-0 flex-1">
-        <p className="text-[0.65rem] font-semibold uppercase tracking-wide text-muted-foreground">Livrer à</p>
-        <p className="truncate text-sm font-semibold text-foreground">{shortAddress ?? "Définir votre adresse de livraison"}</p>
+        <p className="text-xs font-medium text-muted-foreground">{shortAddress ? "Livrer à" : "Où livrer ?"}</p>
+        <p className="flex min-w-0 items-center gap-1 text-base font-extrabold text-foreground">
+          <span className="truncate">{shortAddress ?? "Choisir une adresse"}</span>
+          <ChevronDown className="h-4 w-4 shrink-0" />
+        </p>
       </div>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <Bike className="h-8 w-8 shrink-0 text-[#F28C00]" aria-hidden="true" />
     </button>
   );
 }

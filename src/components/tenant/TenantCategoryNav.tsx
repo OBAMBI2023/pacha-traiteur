@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type CategoryTab = { id: string; label: string };
+export type CategoryTab = { id: string; label: string; image?: string | undefined };
 
 /** Purely decorative: picks a representative icon from the category's own label, so it works for any tenant's real categories without hardcoding a restaurant-specific list. */
 function iconForCategory(label: string): LucideIcon {
@@ -59,24 +59,28 @@ export function TenantCategoryNav({
                   key={tab.id}
                   onClick={() => onSelect(tab.id)}
                   aria-current={isActive ? "true" : undefined}
-                  className="flex w-16 shrink-0 flex-col items-center gap-1.5"
+                  className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
                 >
                   <span
-                    className={`grid h-[58px] w-[58px] place-items-center rounded-full shadow-sm transition-colors ${
-                      isActive ? "border-2 border-primary bg-accent" : "border border-border bg-card"
+                    className={`grid h-[66px] w-[66px] place-items-center overflow-hidden rounded-[22px] shadow-sm transition-all ${
+                      isActive ? "border-2 border-[#F28C00] bg-[#FCE3B8]" : "border border-border bg-card"
                     }`}
                   >
-                    <Icon className={`h-6 w-6 ${isActive ? "text-primary" : "text-foreground"}`} />
+                    {tab.image && tab.id !== "tous" ? (
+                      <img src={tab.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    ) : (
+                      <Icon className={`h-7 w-7 ${isActive ? "text-[#C26A00]" : "text-foreground"}`} />
+                    )}
                   </span>
-                  <span className={`line-clamp-1 w-full text-center text-xs ${isActive ? "font-bold text-primary" : "font-medium text-foreground"}`}>
+                  <span className={`line-clamp-2 w-full break-words text-center text-xs leading-tight ${isActive ? "font-bold text-[#C26A00]" : "font-medium text-foreground"}`}>
                     {tab.label}
                   </span>
                 </button>
               );
             })}
             {onOpenCategories && (
-              <button onClick={onOpenCategories} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
-                <span className="grid h-[58px] w-[58px] place-items-center rounded-full border border-border bg-card shadow-sm">
+              <button onClick={onOpenCategories} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+                <span className="grid h-[66px] w-[66px] place-items-center rounded-[22px] border border-border bg-card shadow-sm">
                   <LayoutGrid className="h-6 w-6 text-foreground" />
                 </span>
                 <span className="line-clamp-1 w-full text-center text-xs font-medium text-foreground">Toutes</span>

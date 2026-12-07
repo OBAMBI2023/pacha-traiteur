@@ -15,7 +15,8 @@ import { CategoriesSheet } from "@/components/CategoriesSheet";
 import { useStorefrontTheme } from "@/components/tenant/tenantTheme";
 import { TenantHeader } from "@/components/tenant/TenantHeader";
 import { TenantSearchBar } from "@/components/tenant/TenantSearchBar";
-import { TenantHero } from "@/components/tenant/TenantHero";
+import { TenantHero, useHomeOffers } from "@/components/tenant/TenantHero";
+import { TenantPromotionsSection } from "@/components/tenant/TenantPromotionsSection";
 import { TenantCategoryNav } from "@/components/tenant/TenantCategoryNav";
 import { TenantPopularSection } from "@/components/tenant/TenantPopularSection";
 import { TenantProductCard } from "@/components/tenant/TenantProductCard";
@@ -170,6 +171,7 @@ export function TenantStorefront({ slug }: { slug: string }) {
   const [offersOpen, setOffersOpen] = useState(false);
   const [openOfferId, setOpenOfferId] = useState<string | null>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const { data: homeOffers } = useHomeOffers(slug);
   useStorefrontTheme(data?.settings?.primary_color);
   useVisitorTracking(slug);
   useMetaPixel(data?.settings);
@@ -200,7 +202,10 @@ export function TenantStorefront({ slug }: { slug: string }) {
 
   const { restaurant, settings } = data;
   const hasMenu = data.categories.length > 0 || data.rows.length > 0;
-  const tabs = [{ id: "tous", label: "Tous" }, ...data.categories.map((c) => ({ id: slugify(c.label), label: c.label }))];
+  const categoryImage = (catId: string) => data.items.find((i) => i.category === catId && i.image)?.image;
+  const tabs = [{ id: "tous", label: "Tous" }, ...data.categories.map((c) => ({ id: slugify(c.label), label: c.label, image: categoryImage(slugify(c.label)) }))];
+  const categoryLabelById = new Map(tabs.map((t) => [t.id, t.label]));
+  const suggestions = Array.from(new Set([...data.categories.map((c) => c.label), ...data.items.map((i) => i.name)]));
   const normalizedQuery = query.trim().toLowerCase();
   // A search is a global lookup across the whole catalog: it must never be
   // silently narrowed by whichever category tab happens to still be
@@ -212,7 +217,7 @@ export function TenantStorefront({ slug }: { slug: string }) {
     .filter((i) => normalizedQuery || active === "tous" || i.category === active)
     .filter((i) => {
       if (!normalizedQuery) return true;
-      const haystack = `${i.name} ${i.subtitle ?? ""} ${i.description}`.toLowerCase();
+      const haystack = `${i.name} ${i.subtitle ?? ""} ${i.description} ${categoryLabelById.get(i.category) ?? ""}`.toLowerCase();
       return haystack.includes(normalizedQuery);
     });
   const subtotalLabel = hasUnpriced ? (subtotal > 0 ? formatMoney(subtotal, restaurant.currency) : "À confirmer") : formatMoney(subtotal, restaurant.currency);
@@ -223,12 +228,13 @@ export function TenantStorefront({ slug }: { slug: string }) {
     <div className="min-h-screen bg-background pb-28 md:pb-0">
       <TenantHeader restaurant={restaurant} subtotalLabel={subtotalLabel} hasContact={hasContact} onOpenOffers={openOffers} onOpenNotifications={() => setNotificationsOpen(true)} />
       <TenantLocationBar />
-      {hasMenu && <TenantSearchBar value={query} onChange={handleSearchChange} onOpenFilters={() => setCategoriesOpen(true)} />}
+      {hasMenu && <TenantSearchBar value={query} onChange={handleSearchChange} onOpenFilters={() => setCategoriesOpen(true)} suggestions={suggestions} />}
 
       <main>
-        <TenantHero restaurant={restaurant} />
+        <TenantHero restaurant={restaurant} offers={homeOffers ?? []} currency={restaurant.currency} onOrder={() => document.getElementById("carte")?.scrollIntoView({ behavior: "smooth", block: "start" })} onOpenOffer={(id) => { setOpenOfferId(id); setOffersOpen(true); }} />
         {hasMenu && <TenantCategoryNav tabs={tabs} active={active} onSelect={setActive} onOpenCategories={() => setCategoriesOpen(true)} />}
         {hasMenu && <TenantPopularSection items={data.items} currency={restaurant.currency} onOpen={setOpenItem} />}
+        {hasMenu && <TenantPromotionsSection offers={homeOffers ?? []} items={data.items} currency={restaurant.currency} onOpenOffer={(id) => { setOpenOfferId(id); setOffersOpen(true); }} onOpenItem={setOpenItem} />}
         <section id="carte" className="pb-16 pt-3 md:pb-24 bg-background">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             {!hasMenu ? <TenantEmptyMenuState /> : items.length === 0 ? (

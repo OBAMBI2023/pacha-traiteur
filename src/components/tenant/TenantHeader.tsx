@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Bell, ChevronDown, LayoutDashboard, Menu, Phone, X } from "lucide-react";
+import { Bell, LayoutDashboard, Phone, User } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { PublicRestaurant } from "@/lib/menu-db";
-import { useDeliveryLocation } from "@/lib/deliveryLocation";
 import { useUnreadClientNotificationsCount } from "@/lib/clientNotifications";
 import { useTenantNavItems } from "@/components/tenant/tenantNavItems";
 import { AccountLookupModal } from "@/components/tenant/AccountLookupModal";
@@ -34,14 +33,7 @@ export function TenantHeader({
   const isTenantAdmin = (isOwner || isManager) && restaurantId === restaurant.id;
   const showDashboardLink = !authLoading && Boolean(user) && (isSuperAdmin || isTenantAdmin);
   const dashboardHref = isSuperAdmin ? "/super-admin" : "/admin";
-  const { location, openModal: openLocationModal } = useDeliveryLocation();
   const unreadNotifications = useUnreadClientNotificationsCount(restaurant.slug);
-  const shortLocation = location ? (location.commune ?? location.neighborhood ?? location.city ?? location.address) : null;
-  // Both states stay tappable to the same modal -- only the copy changes, so
-  // the control never uses the ambiguous "Modifier" and always says what
-  // tapping it does next.
-  const locationSecondaryLabel = location ? "Changer ma zone" : "Choisir une adresse";
-
   // Mobile hamburger dropdown keeps its own, separate anchor-link list --
   // this is not the mobile bottom nav ("le menu téléphone actuel"), so it's
   // intentionally left untouched by the desktop nav unification below.
@@ -71,37 +63,26 @@ export function TenantHeader({
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card text-foreground">
+    <header className="relative z-30 bg-gradient-to-b from-[#30382F] to-[#3d4a3b] text-white lg:sticky lg:top-0 lg:z-50 lg:border-b lg:border-border lg:bg-none lg:bg-card lg:text-foreground">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-6 lg:justify-between">
-        {/* Mobile: hamburger | delivery location (opens the same location modal as the storefront bar) | profile+cart, each flex-1 so the layout balance is unchanged. */}
-        <div className="flex flex-1 items-center lg:hidden">
-          <button onClick={() => setNavOpen((v) => !v)} aria-label="Menu" className="grid h-10 w-10 place-items-center rounded-full border border-border">
-            {navOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        {/* Mobile : profil | logo + marque | notifications */}
+        <div className="grid w-full grid-cols-[44px_1fr_44px] items-center lg:hidden">
+          <button
+            type="button"
+            aria-label="Mon compte"
+            onClick={() => items.find((i) => i.key === "compte")?.onClick?.()}
+            className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white"
+          >
+            <User className="h-5 w-5" />
           </button>
-        </div>
-        <button
-          type="button"
-          onClick={() => openLocationModal()}
-          className="flex min-h-11 flex-1 min-w-0 flex-col items-center justify-center gap-0 lg:hidden"
-          aria-label="Adresse de livraison"
-        >
-          <span className="flex min-w-0 items-center gap-1 text-sm font-semibold text-foreground">
-            <span aria-hidden="true">📍</span>
-            <span className="truncate">{shortLocation ?? "Où livrer ?"}</span>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          </span>
-          <span className="text-[0.7rem] font-medium text-primary">{locationSecondaryLabel}</span>
-        </button>
-        <div className="flex flex-1 items-center justify-end gap-2 lg:hidden">
-          {phoneHref && (
-            <a href={phoneHref} aria-label={`Appeler ${restaurant.name}`} className="grid h-10 w-10 place-items-center rounded-full border border-border text-foreground hover:bg-muted">
-              <Phone className="h-5 w-5" />
-            </a>
-          )}
-          <button onClick={onOpenNotifications} aria-label="Notifications" className="relative grid h-10 w-10 place-items-center rounded-full border border-border text-foreground hover:bg-muted">
+          <div className="flex min-w-0 flex-col items-center">
+            <img src="/pacha-logo.png" alt={restaurant.name} className="h-10 w-auto object-contain" />
+            <span className="mt-0.5 truncate text-[11px] font-medium text-[#F3D7AC]">Traiteur &amp; Livraison de repas</span>
+          </div>
+          <button onClick={onOpenNotifications} aria-label="Notifications" className="relative grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white">
             <Bell className="h-5 w-5" />
             {unreadNotifications > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[0.65rem] font-bold text-primary-foreground">
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#F28C00] px-1 text-[0.65rem] font-bold text-white">
                 {unreadNotifications > 9 ? "9+" : unreadNotifications}
               </span>
             )}

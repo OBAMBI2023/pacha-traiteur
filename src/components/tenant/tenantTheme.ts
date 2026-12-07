@@ -15,25 +15,25 @@ import { useEffect } from "react";
  * /r/$slug page isn't mounted.
  */
 const STOREFRONT_VARS: Record<string, string> = {
-  "--background": "#fcfcfc",
-  "--foreground": "#323931",
+  "--background": "#FBF4E8",
+  "--foreground": "#252525",
   "--card": "oklch(1 0 0)",
-  "--card-foreground": "#323931",
+  "--card-foreground": "#252525",
   "--popover": "oklch(1 0 0)",
-  "--popover-foreground": "#323931",
-  "--primary-foreground": "#323931",
-  "--secondary": "#f3d7ac",
+  "--popover-foreground": "#252525",
+  "--primary-foreground": "#ffffff",
+  "--secondary": "#F8ECD8",
   "--secondary-foreground": "#323931",
   "--muted": "#f8ecd7",
   "--muted-foreground": "#6a6f67",
-  "--accent": "#f3d7ac",
+  "--accent": "#F8ECD8",
   "--accent-foreground": "#323931",
   "--border": "#ecdcbf",
   "--input": "#ecdcbf",
 };
 
 /** #E53935-family red, used whenever a tenant hasn't set their own primary_color. */
-const DEFAULT_STOREFRONT_PRIMARY = "#df994e";
+const DEFAULT_STOREFRONT_PRIMARY = "#F28C00";
 
 /**
  * `primaryColor` is the tenant's own restaurant_settings.primary_color,
