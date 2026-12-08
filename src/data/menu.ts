@@ -12,6 +12,7 @@ export type Category = string;
 /** Images livrées avec le site, utilisées tant qu'aucune photo n'a été téléversée. */
 export const FALLBACK_IMAGES: Record<string, string> = {
   "jaune-jaune": "/menu/jaune-jaune.jpg",
+  "poisson-saute-attieke": "/menu/poisson-saute-attieke.jpg",
   tchep,
   "alloco-poulet-poisson": alloco,
   "placali-kope": placali,
