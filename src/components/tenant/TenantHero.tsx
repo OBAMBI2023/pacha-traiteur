@@ -72,7 +72,7 @@ export function TenantHero({
           onScroll={onScroll}
           className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          <div className="relative aspect-[16/9] min-h-[170px] w-full shrink-0 snap-center bg-[#30382F] sm:aspect-[1920/700]">
+          <div className="relative aspect-[1920/900] w-full shrink-0 snap-center bg-[#30382F]">
             {hasCover ? (
               <img
                 src={restaurant.cover_url ?? undefined}
@@ -88,9 +88,9 @@ export function TenantHero({
               <button
                 type="button"
                 onClick={onOrder}
-                className="inline-flex h-11 w-fit items-center gap-2 rounded-full bg-[#F28C00] px-5 text-sm font-bold text-white shadow-md transition-transform active:scale-95"
+                className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full bg-[#F28C00] px-4 text-xs font-bold sm:h-11 sm:px-5 sm:text-sm text-white shadow-md transition-transform active:scale-95"
               >
-                Commander maintenant <ArrowRight className="h-4 w-4" />
+                Commander <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </div>
