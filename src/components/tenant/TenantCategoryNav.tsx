@@ -39,6 +39,7 @@ export function TenantCategoryNav({
   tabs,
   active,
   onSelect,
+  onOpenCategories,
 }: {
   tabs: CategoryTab[];
   active: string;
@@ -46,35 +47,45 @@ export function TenantCategoryNav({
   onOpenCategories?: () => void;
 }) {
   return (
-    <div className="bg-background pt-4">
+    <div className="bg-background pt-3.5">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="-mx-4 snap-x overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max gap-2 pt-1">
+        <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <div className="flex w-max gap-3">
             {tabs.map((tab) => {
               const isActive = active === tab.id;
               const Icon = tab.id === "tous" ? LayoutGrid : iconForCategory(tab.label);
-              const hasImage = Boolean(tab.image) && tab.id !== "tous";
               return (
                 <button
                   key={tab.id}
                   onClick={() => onSelect(tab.id)}
                   aria-current={isActive ? "true" : undefined}
-                  className="group flex w-[68px] shrink-0 snap-start flex-col items-center gap-1.5 active:scale-95"
+                  className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
                 >
-                  <span className="grid h-[56px] w-[56px] place-items-center">
-                    {hasImage ? (
-                      <img src={tab.image} alt="" loading="lazy" className="h-full w-full object-contain" />
+                  <span
+                    className={`grid h-[66px] w-[66px] place-items-center overflow-hidden rounded-[22px] shadow-sm transition-all ${
+                      isActive ? "border-2 border-[#F28C00] bg-[#FCE3B8]" : "border border-border bg-card"
+                    }`}
+                  >
+                    {tab.image && tab.id !== "tous" ? (
+                      <img src={tab.image} alt="" loading="lazy" className="h-full w-full object-cover" />
                     ) : (
-                      <Icon className={`h-8 w-8 ${isActive ? "text-[#C26A00]" : "text-[#30382F]"}`} />
+                      <Icon className={`h-7 w-7 ${isActive ? "text-[#C26A00]" : "text-foreground"}`} />
                     )}
                   </span>
-                  <span className={`line-clamp-2 w-full break-words text-center text-xs leading-tight ${isActive ? "font-extrabold text-[#C26A00]" : "font-medium text-foreground"}`}>
+                  <span className={`line-clamp-2 w-full break-words text-center text-xs leading-tight ${isActive ? "font-bold text-[#C26A00]" : "font-medium text-foreground"}`}>
                     {tab.label}
                   </span>
-                  <span className={`h-1 w-6 rounded-full ${isActive ? "bg-[#F28C00]" : "bg-transparent"}`} />
                 </button>
               );
             })}
+            {onOpenCategories && (
+              <button onClick={onOpenCategories} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+                <span className="grid h-[66px] w-[66px] place-items-center rounded-[22px] border border-border bg-card shadow-sm">
+                  <LayoutGrid className="h-6 w-6 text-foreground" />
+                </span>
+                <span className="line-clamp-1 w-full text-center text-xs font-medium text-foreground">Toutes</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
