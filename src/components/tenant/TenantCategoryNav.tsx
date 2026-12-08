@@ -49,7 +49,7 @@ export function TenantCategoryNav({
     <div className="bg-background pt-4">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="-mx-4 snap-x overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max gap-4">
+          <div className="flex w-max gap-4 px-1 pt-1">
             {tabs.map((tab) => {
               const isActive = active === tab.id;
               const Icon = tab.id === "tous" ? LayoutGrid : iconForCategory(tab.label);
