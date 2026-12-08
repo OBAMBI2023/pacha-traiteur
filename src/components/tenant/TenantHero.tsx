@@ -84,10 +84,7 @@ export function TenantHero({
             ) : (
               <img src="/pacha-logo.png" alt="" aria-hidden="true" className="absolute right-4 top-1/2 w-2/5 max-w-[260px] -translate-y-1/2 object-contain opacity-95" />
             )}
-            <div className="absolute inset-0 flex flex-col justify-center gap-3 bg-gradient-to-r from-[#30382F]/90 via-[#30382F]/55 to-transparent p-5 sm:p-8">
-              <p className="max-w-[60%] text-balance font-display text-lg font-extrabold leading-snug text-white sm:text-3xl">
-                Les saveurs authentiques de chez nous, livrées chez vous.
-              </p>
+            <div className={`absolute inset-0 flex flex-col justify-end p-4 sm:p-8 ${hasCover ? "" : "bg-gradient-to-r from-[#30382F]/90 via-[#30382F]/55 to-transparent"}`}>
               <button
                 type="button"
                 onClick={onOrder}
