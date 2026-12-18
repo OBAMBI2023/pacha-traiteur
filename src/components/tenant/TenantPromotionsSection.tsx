@@ -75,7 +75,7 @@ export function TenantPromotionsSection({
                 <button
                   type="button"
                   onClick={p.action}
-                  className="mt-1 inline-flex h-10 w-fit items-center gap-1.5 rounded-full bg-[#F28C00] px-4 text-sm font-bold text-white transition-transform active:scale-95"
+                  className="mt-1 inline-flex h-10 w-fit items-center gap-1.5 rounded-full bg-[#FE910A] px-4 text-sm font-bold text-white transition-transform active:scale-95"
                 >
                   Voir l'offre <ArrowRight className="h-4 w-4" />
                 </button>

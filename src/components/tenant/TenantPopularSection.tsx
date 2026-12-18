@@ -99,7 +99,7 @@ function PopularCard({ item, currency, onOpen }: { item: MenuItem; currency: str
               type="button"
               onClick={quickAdd}
               aria-label={`Ajouter ${item.name} au panier`}
-              className="inline-flex h-10 items-center gap-1 rounded-full bg-[#F28C00] px-3.5 text-sm font-bold text-white shadow-sm transition-transform active:scale-95"
+              className="inline-flex h-10 items-center gap-1 rounded-full bg-[#FE910A] px-3.5 text-sm font-bold text-white shadow-sm transition-transform active:scale-95"
             >
               <Plus className="h-4 w-4" /> Ajouter
             </button>

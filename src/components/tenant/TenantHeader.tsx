@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bell, LayoutDashboard, Phone, User } from "lucide-react";
+import { Bell, LayoutDashboard, Phone } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { PublicRestaurant } from "@/lib/menu-db";
 import { useUnreadClientNotificationsCount } from "@/lib/clientNotifications";
@@ -63,26 +63,25 @@ export function TenantHeader({
   );
 
   return (
-    <header className="relative z-30 bg-gradient-to-b from-[#30382F] to-[#3d4a3b] text-white lg:sticky lg:top-0 lg:z-50 lg:border-b lg:border-border lg:bg-none lg:bg-card lg:text-foreground">
+    <header className="relative z-30 bg-gradient-to-b from-[#053407] via-[#043406] to-[#183C05] text-white lg:sticky lg:top-0 lg:z-50 lg:border-b lg:border-border lg:bg-none lg:bg-card lg:text-foreground">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 pb-10 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pb-3 sm:px-6 lg:justify-between">
-        {/* Mobile : profil | logo + marque | notifications */}
-        <div className="grid w-full grid-cols-[44px_1fr_44px] items-center lg:hidden">
-          <button
-            type="button"
-            aria-label="Mon compte"
-            onClick={() => items.find((i) => i.key === "compte")?.onClick?.()}
-            className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white"
-          >
-            <User className="h-5 w-5" />
-          </button>
-          <div className="flex min-w-0 flex-col items-center">
-            <img src="/pacha-logo.png" alt={restaurant.name} className="h-14 w-auto max-w-full object-contain" />
-            <span className="mt-0.5 truncate text-[11px] font-medium text-[#F3D7AC]">Traiteur &amp; Livraison de repas</span>
+        {/* Mobile : logo + slogan a gauche, cheffe a droite, cloche en haut a droite */}
+        <div className="relative h-[250px] w-full lg:hidden">
+          <img
+            src="/chef-pacha.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-4 top-0 h-full w-auto max-w-none object-cover object-left [mask-image:linear-gradient(to_right,transparent,#000_22%),linear-gradient(to_bottom,#000_82%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]"
+          />
+          <div className="absolute left-0 top-6 z-10 flex w-[60%] flex-col">
+            <img src="/pacha-logo.png" alt={restaurant.name} className="h-auto w-full max-w-[210px] object-contain" />
+            <span className="mt-2 font-display text-[15px] font-medium italic leading-tight text-[#F3D7AC]">Traiteur &amp; Livraison de repas</span>
+            <span className="mt-1 h-[3px] w-28 rounded-full bg-gradient-to-r from-[#C89A11] to-transparent" aria-hidden="true" />
           </div>
-          <button onClick={onOpenNotifications} aria-label="Notifications" className="relative grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white">
+          <button onClick={onOpenNotifications} aria-label="Notifications" className="absolute right-0 top-0 z-20 grid h-12 w-12 place-items-center rounded-full border border-[#C89A11] bg-[#053407]/60 text-[#F3D7AC] backdrop-blur-sm">
             <Bell className="h-5 w-5" />
             {unreadNotifications > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#F28C00] px-1 text-[0.65rem] font-bold text-white">
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#FE910A] px-1 text-[0.65rem] font-bold text-white">
                 {unreadNotifications > 9 ? "9+" : unreadNotifications}
               </span>
             )}

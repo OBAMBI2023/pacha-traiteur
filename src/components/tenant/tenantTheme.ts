@@ -15,7 +15,7 @@ import { useEffect } from "react";
  * /r/$slug page isn't mounted.
  */
 const STOREFRONT_VARS: Record<string, string> = {
-  "--background": "#FBF4E8",
+  "--background": "#FBF3E7",
   "--foreground": "#252525",
   "--card": "oklch(1 0 0)",
   "--card-foreground": "#252525",
@@ -23,17 +23,17 @@ const STOREFRONT_VARS: Record<string, string> = {
   "--popover-foreground": "#252525",
   "--primary-foreground": "#ffffff",
   "--secondary": "#F8ECD8",
-  "--secondary-foreground": "#323931",
+  "--secondary-foreground": "#0B3D0A",
   "--muted": "#f8ecd7",
   "--muted-foreground": "#6a6f67",
   "--accent": "#F8ECD8",
-  "--accent-foreground": "#323931",
+  "--accent-foreground": "#0B3D0A",
   "--border": "#ecdcbf",
   "--input": "#ecdcbf",
 };
 
 /** #E53935-family red, used whenever a tenant hasn't set their own primary_color. */
-const DEFAULT_STOREFRONT_PRIMARY = "#F28C00";
+const DEFAULT_STOREFRONT_PRIMARY = "#FE910A";
 
 /**
  * `primaryColor` is the tenant's own restaurant_settings.primary_color,

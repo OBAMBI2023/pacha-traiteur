@@ -65,7 +65,7 @@ export function TenantProductCard({
           open();
         }
       }}
-      className={`group overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-transform duration-300 ${
+      className={`group overflow-hidden rounded-3xl border border-[#E8B04A]/60 bg-card shadow-sm transition-transform duration-300 ${
         item.available ? "cursor-pointer hover:-translate-y-1" : "cursor-not-allowed opacity-90"
       }`}
     >
@@ -91,19 +91,19 @@ export function TenantProductCard({
       </div>
       <div className="space-y-1 p-2.5 sm:space-y-1.5 sm:p-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="line-clamp-1 text-sm font-semibold sm:text-base">{item.name}</h3>
-          {prepTimeLabel && <span className="shrink-0 text-[0.7rem] font-medium text-muted-foreground">{prepTimeLabel}</span>}
+          <h3 className="line-clamp-1 text-base font-bold">{item.name}</h3>
+          {prepTimeLabel && <span className="hidden shrink-0 text-[0.7rem] font-medium text-muted-foreground sm:inline">{prepTimeLabel}</span>}
         </div>
-        <p className="line-clamp-2 text-xs text-muted-foreground sm:text-sm">{item.description}</p>
+        <p className="hidden line-clamp-2 text-xs text-muted-foreground sm:block sm:text-sm">{item.description}</p>
         <div className="flex flex-wrap items-center justify-between gap-1 pt-1">
           {item.available ? (
             hasPriceDiscount ? (
               <span className="flex flex-col">
-                <span className="text-sm font-bold text-[#C26A00] sm:text-base">{formatMoney(promotion!.final_price, currency)}</span>
+                <span className="text-lg font-extrabold text-[#1F5D12]">{formatMoney(promotion!.final_price, currency)}</span>
                 <span className="text-xs font-medium text-muted-foreground line-through">{formatMoney(item.price!, currency)}</span>
               </span>
             ) : (
-              <span className="text-sm font-bold text-[#C26A00] sm:text-base">{item.price === null ? "À confirmer" : formatMoney(item.price, currency)}</span>
+              <span className="text-lg font-extrabold text-[#1F5D12]">{item.price === null ? "À confirmer" : formatMoney(item.price, currency)}</span>
             )
           ) : (
             <span className="rounded-full bg-muted px-2 py-1 text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground">Indisponible</span>
@@ -135,9 +135,9 @@ export function TenantProductCard({
                 type="button"
                 onClick={handleQuickAdd}
                 aria-label={`Ajouter ${item.name} au panier`}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform hover:scale-105"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#FFA31A] to-[#FE910A] text-white shadow-md transition-transform hover:scale-105"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-5 w-5" />
               </button>
             ))}
         </div>

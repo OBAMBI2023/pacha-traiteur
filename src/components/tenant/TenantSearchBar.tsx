@@ -57,8 +57,8 @@ export function TenantSearchBar({
   return (
     <div className="relative z-20 mx-4 my-3 flex items-center gap-2 sm:mx-6">
       <div className="relative flex-1">
-        <label className="flex h-[54px] items-center gap-2 rounded-full bg-white px-5 shadow-sm ring-1 ring-[#30382F]/10">
-          <Search className="h-5 w-5 shrink-0 text-[#30382F]" />
+        <label className="flex h-[54px] items-center gap-2 rounded-full bg-white px-5 shadow-sm ring-1 ring-[#0B3D0A]/10">
+          <Search className="h-5 w-5 shrink-0 text-[#0B3D0A]" />
           <input
             type="search"
             value={value}
@@ -104,7 +104,7 @@ export function TenantSearchBar({
         type="button"
         onClick={onOpenFilters}
         aria-label="Filtres par catégorie"
-        className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-full bg-white text-[#30382F] shadow-sm ring-1 ring-[#30382F]/10 transition-colors hover:bg-accent"
+        className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-full bg-white text-[#0B3D0A] shadow-sm ring-1 ring-[#0B3D0A]/10 transition-colors hover:bg-accent"
       >
         <SlidersHorizontal className="h-5 w-5" />
       </button>

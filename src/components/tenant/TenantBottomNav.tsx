@@ -14,14 +14,14 @@ export function TenantBottomNav({
   const { items, accountModalOpen, closeAccountModal, submitPhone } = useTenantNavItems({ restaurantSlug, onOpenOffers });
 
   const itemClass = (isActive: boolean) =>
-    `flex flex-1 flex-col items-center gap-1 py-2 text-[11px] ${isActive ? "font-bold text-[#C26A00]" : "font-medium text-foreground"}`;
+    `flex flex-1 flex-col items-center gap-1 py-2 text-[11px] ${isActive ? "font-bold text-[#FE910A]" : "font-medium text-foreground"}`;
   const iconWrapClass = (isActive: boolean) =>
-    `relative grid h-8 w-8 place-items-center rounded-full transition-colors ${isActive ? "w-14 bg-[#FCE3B8]" : ""}`;
+    `relative grid h-8 w-8 place-items-center transition-colors ${isActive ? "text-[#FE910A]" : ""}`;
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] border-t border-border bg-card px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.12)] md:hidden"
-      style={{ height: "calc(76px + env(safe-area-inset-bottom))" }}
+      className="fixed inset-x-2 bottom-2 z-50 rounded-[32px] border border-white bg-card px-2 shadow-[0_8px_28px_rgba(0,0,0,0.18)] md:hidden"
+      style={{ height: "76px", marginBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex h-[76px] items-center">
         {items.map((item) => {
@@ -37,6 +37,7 @@ export function TenantBottomNav({
                 )}
               </span>
               {item.label}
+              {item.active && <span className="-mt-0.5 h-[3px] w-12 rounded-full bg-[#FE910A]" aria-hidden="true" />}
             </>
           );
           if (item.to) {

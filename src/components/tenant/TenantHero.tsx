@@ -37,15 +37,9 @@ export function TenantHero({
   onOrder: () => void;
   onOpenOffer: (offerId: string) => void;
 }) {
-  const [coverFailed, setCoverFailed] = useState(false);
-  const [index, setIndex] = useState(0);
+    const [index, setIndex] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
-  const hasCover = Boolean(restaurant.cover_url) && !coverFailed;
   const total = 1 + offers.length;
-
-  useEffect(() => {
-    setCoverFailed(false);
-  }, [restaurant.cover_url]);
 
   useEffect(() => {
     if (total < 2) return;
@@ -66,29 +60,34 @@ export function TenantHero({
 
   return (
     <section id="accueil" className="bg-background pt-3">
-      <div className="relative mx-4 overflow-hidden rounded-3xl shadow-[0_8px_24px_rgba(0,0,0,0.14)] sm:mx-6">
+      <div className="relative mx-4 overflow-hidden rounded-[28px] shadow-[0_8px_24px_rgba(0,0,0,0.14)] sm:mx-6">
         <div
           ref={scroller}
           onScroll={onScroll}
           className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          <div className="relative aspect-[1920/900] w-full shrink-0 snap-center bg-[#30382F]">
-            {hasCover ? (
-              <img
-                src={restaurant.cover_url ?? undefined}
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 h-full w-full object-cover"
-                onError={() => setCoverFailed(true)}
-              />
-            ) : (
-              <img src="/pacha-logo.png" alt="" aria-hidden="true" className="absolute right-4 top-1/2 w-2/5 max-w-[260px] -translate-y-1/2 object-contain opacity-95" />
-            )}
-            <div className={`absolute inset-0 flex flex-col justify-end p-4 sm:p-8 ${hasCover ? "" : "bg-gradient-to-r from-[#30382F]/90 via-[#30382F]/55 to-transparent"}`}>
+          <div className="relative aspect-[2.2/1] w-full shrink-0 snap-center bg-[#0B2E0A]">
+            <img
+              src="/banner-plats-traditionnels.jpg"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-y-0 right-0 h-full w-[62%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_35%)]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0B2E0A]/95 via-[#0B2E0A]/45 to-transparent" />
+            <div className="absolute inset-0 flex flex-col justify-center gap-1.5 p-4 sm:p-8">
+              <p className="font-display text-[26px] font-extrabold leading-[1.05] text-white sm:text-5xl">
+                Nos plats
+                <br />
+                <span className="text-[#FFC21A]">traditionnels</span>
+              </p>
+              <p className="max-w-[55%] text-[13px] italic leading-tight text-white/90 sm:text-lg">
+                Le goût du fait maison
+                <br />à portée de main !
+              </p>
               <button
                 type="button"
                 onClick={onOrder}
-                className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full bg-[#F28C00] px-4 text-xs font-bold sm:h-11 sm:px-5 sm:text-sm text-white shadow-md transition-transform active:scale-95"
+                className="mt-1.5 inline-flex h-10 w-fit items-center gap-2 rounded-full bg-gradient-to-b from-[#FFA31A] to-[#FE910A] px-5 text-sm font-bold text-white shadow-md transition-transform active:scale-95 sm:h-12 sm:px-7 sm:text-base"
               >
                 Commander <ArrowRight className="h-4 w-4" />
               </button>
@@ -98,9 +97,9 @@ export function TenantHero({
           {offers.map((offer) => {
             const img = offer.image_url ?? publicUrl(offer.product_image_path);
             return (
-              <div key={offer.id} className="relative aspect-[16/9] min-h-[170px] w-full shrink-0 snap-center bg-[#30382F] sm:aspect-[1920/700]">
+              <div key={offer.id} className="relative aspect-[16/9] min-h-[170px] w-full shrink-0 snap-center bg-[#0B2E0A] sm:aspect-[1920/700]">
                 {img && <img src={img} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
-                <div className="absolute inset-0 flex flex-col justify-center gap-2 bg-gradient-to-r from-[#30382F]/90 via-[#30382F]/60 to-transparent p-5 sm:p-8">
+                <div className="absolute inset-0 flex flex-col justify-center gap-2 bg-gradient-to-r from-[#0B2E0A]/90 via-[#0B2E0A]/60 to-transparent p-5 sm:p-8">
                   <span className="w-fit rounded-full bg-[#D99A4D] px-2.5 py-0.5 text-xs font-bold text-[#30382F]">-{offer.discount_percent}%</span>
                   <p className="max-w-[65%] text-balance font-display text-lg font-extrabold leading-snug text-white sm:text-3xl">{offer.title}</p>
                   <p className="text-sm font-semibold text-white/90">
@@ -109,7 +108,7 @@ export function TenantHero({
                   <button
                     type="button"
                     onClick={() => onOpenOffer(offer.id)}
-                    className="inline-flex h-11 w-fit items-center gap-2 rounded-full bg-[#F28C00] px-5 text-sm font-bold text-white shadow-md transition-transform active:scale-95"
+                    className="inline-flex h-11 w-fit items-center gap-2 rounded-full bg-[#FE910A] px-5 text-sm font-bold text-white shadow-md transition-transform active:scale-95"
                   >
                     Voir l'offre <ArrowRight className="h-4 w-4" />
                   </button>
@@ -121,7 +120,7 @@ export function TenantHero({
         {total > 1 && (
           <div className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5">
             {Array.from({ length: total }).map((_, i) => (
-              <span key={i} className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-[#F28C00]" : "w-1.5 bg-white/60"}`} />
+              <span key={i} className={`h-2 rounded-full transition-all ${i === index ? "w-2.5 bg-[#FE910A]" : "w-2 bg-white"}`} />
             ))}
           </div>
         )}

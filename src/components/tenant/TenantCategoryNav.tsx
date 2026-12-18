@@ -59,28 +59,28 @@ export function TenantCategoryNav({
                   key={tab.id}
                   onClick={() => onSelect(tab.id)}
                   aria-current={isActive ? "true" : undefined}
-                  className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
+                  className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
                 >
                   <span
-                    className={`grid h-[66px] w-[66px] place-items-center overflow-hidden rounded-[22px] shadow-sm transition-all ${
-                      isActive ? "border-2 border-[#F28C00] bg-[#FCE3B8]" : "border border-border bg-card"
+                    className={`grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-[22px] shadow-sm transition-all ${
+                      isActive ? "border-0 bg-gradient-to-b from-[#FFB21A] to-[#FE910A] shadow-md shadow-[#FE910A]/40" : "border border-white bg-card"
                     }`}
                   >
                     {tab.image && tab.id !== "tous" ? (
                       <img src={tab.image} alt="" loading="lazy" className="h-full w-full object-cover" />
                     ) : (
-                      <Icon className={`h-7 w-7 ${isActive ? "text-[#C26A00]" : "text-foreground"}`} />
+                      <Icon className={`h-7 w-7 ${isActive ? "text-white" : "text-foreground"}`} />
                     )}
                   </span>
-                  <span className={`line-clamp-2 w-full break-words text-center text-xs leading-tight ${isActive ? "font-bold text-[#C26A00]" : "font-medium text-foreground"}`}>
+                  <span className={`line-clamp-2 w-full break-words text-center text-xs leading-tight ${isActive ? "font-semibold text-[#C26A00]" : "font-medium text-foreground"}`}>
                     {tab.label}
                   </span>
                 </button>
               );
             })}
             {onOpenCategories && (
-              <button onClick={onOpenCategories} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
-                <span className="grid h-[66px] w-[66px] place-items-center rounded-[22px] border border-border bg-card shadow-sm">
+              <button onClick={onOpenCategories} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5">
+                <span className="grid h-[72px] w-[72px] place-items-center rounded-[22px] border border-border bg-card shadow-sm">
                   <LayoutGrid className="h-6 w-6 text-foreground" />
                 </span>
                 <span className="line-clamp-1 w-full text-center text-xs font-medium text-foreground">Toutes</span>
