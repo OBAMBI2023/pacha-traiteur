@@ -1,7 +1,7 @@
 {
-  "name": "Pacha traiteur",
-  "short_name": "Pacha traiteur",
-  "description": "Pacha traiteur : commandez en ligne et faites-vous livrer.",
+  "name": "Bon Graya",
+  "short_name": "Bon Graya",
+  "description": "Bon Graya : commandez en ligne et faites-vous livrer.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,7 +9,7 @@
   "lang": "fr",
   "dir": "ltr",
   "background_color": "#ffffff",
-  "theme_color": "#323931",
+  "theme_color": "#d41e0f",
   "icons": [
     {
       "src": "/icons/icon-192.png",

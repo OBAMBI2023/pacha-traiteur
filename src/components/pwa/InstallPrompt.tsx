@@ -86,9 +86,9 @@ export function InstallPrompt() {
           <Download className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground">Installer Pacha traiteur</p>
+          <p className="text-sm font-semibold text-foreground">Installer Bon Graya</p>
           <p className="text-xs text-muted-foreground">
-            Accédez à Pacha traiteur directement depuis votre écran d'accueil.
+            Accédez à Bon Graya directement depuis votre écran d'accueil.
           </p>
         </div>
         <Button

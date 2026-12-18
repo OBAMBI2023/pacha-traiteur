@@ -11,7 +11,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // Vite/Nitro build pipeline.
 const config: CapacitorConfig = {
   appId: "com.pachatraiteur.app",
-  appName: "Pacha traiteur",
+  appName: "Bon Graya",
   webDir: "www",
   server: {
     url: "https://pacha-traiteur.mahamabadridine.workers.dev",

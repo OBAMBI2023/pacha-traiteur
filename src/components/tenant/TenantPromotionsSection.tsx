@@ -64,9 +64,9 @@ export function TenantPromotionsSection({
         <h2 className="font-display text-xl font-extrabold text-foreground">Promotions du jour 🎁</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {promos.map((p) => (
-            <article key={p.key} className="relative flex min-h-[132px] items-stretch overflow-hidden rounded-3xl bg-[#30382F] text-white shadow-[0_6px_18px_rgba(0,0,0,0.14)]">
+            <article key={p.key} className="relative flex min-h-[132px] items-stretch overflow-hidden rounded-3xl bg-[#2b1411] text-white shadow-[0_6px_18px_rgba(0,0,0,0.14)]">
               <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 p-4">
-                <span className="w-fit rounded-full bg-[#D99A4D] px-2.5 py-0.5 text-xs font-extrabold text-[#30382F]">{p.badge}</span>
+                <span className="w-fit rounded-full bg-[#F0A81C] px-2.5 py-0.5 text-xs font-extrabold text-[#2b1411]">{p.badge}</span>
                 <h3 className="line-clamp-2 text-base font-extrabold leading-tight">{p.title}</h3>
                 <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                   <span className="text-xs text-white/60 line-through">{formatMoney(p.oldPrice, currency)}</span>
@@ -75,7 +75,7 @@ export function TenantPromotionsSection({
                 <button
                   type="button"
                   onClick={p.action}
-                  className="mt-1 inline-flex h-10 w-fit items-center gap-1.5 rounded-full bg-[#F28C00] px-4 text-sm font-bold text-white transition-transform active:scale-95"
+                  className="mt-1 inline-flex h-10 w-fit items-center gap-1.5 rounded-full bg-[#D41E0F] px-4 text-sm font-bold text-white transition-transform active:scale-95"
                 >
                   Voir l'offre <ArrowRight className="h-4 w-4" />
                 </button>
@@ -83,7 +83,7 @@ export function TenantPromotionsSection({
               {p.image && (
                 <div className="relative w-[40%] shrink-0">
                   <img src={p.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#30382F] to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#2b1411] to-transparent" />
                 </div>
               )}
             </article>

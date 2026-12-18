@@ -71,8 +71,8 @@ export function SaoviaSplashScreen() {
       }}
     >
       <img
-        src="/pacha-logo.png"
-        alt="Pacha traiteur"
+        src="/bongraya-logo.png"
+        alt="Bon Graya"
         width={160}
         height={160}
         className={`h-auto w-56 object-contain transition-all duration-500 ease-out sm:w-72 ${

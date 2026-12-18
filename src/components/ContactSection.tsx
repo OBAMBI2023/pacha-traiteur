@@ -40,7 +40,7 @@ export function ContactSection() {
               <Phone className="h-4 w-4" /> Appeler
             </a>
             <a
-              href={whatsappUrl("Bonjour LE PACHA")}
+              href={whatsappUrl("Bonjour BON GRAYA")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold hover:bg-accent"
@@ -60,7 +60,7 @@ export function ContactSection() {
 
         <div className="overflow-hidden rounded-3xl border border-border bg-card">
           <iframe
-            title="Localisation de Le Pacha Restaurant à Angré 8e Tranche"
+            title="Localisation de Bon Graya à Angré 8e Tranche"
             src={mapsEmbedUrl}
             loading="lazy"
             className="h-80 w-full lg:h-full"

@@ -9,11 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import authHeroImage from "@/assets/saovia-food-auth-hero.png";
-import logoMark from "@/assets/pacha-logo-dark.png";
+import logoMark from "@/assets/bongraya-logo.png";
 
-const TITLE = "Connexion | Pacha traiteur";
+const TITLE = "Connexion | Bon Graya";
 const DESCRIPTION =
-  "Accedez a votre espace Pacha traiteur pour gerer votre restaurant, vos commandes et votre menu.";
+  "Accedez a votre espace Bon Graya pour gerer votre restaurant, vos commandes et votre menu.";
 
 const PROVISIONING_ERROR =
   "Votre compte est bien authentifié, mais la configuration de votre restaurant n'a pas pu être finalisée. Veuillez réessayer.";
@@ -113,7 +113,7 @@ const BENEFITS = [
   {
     icon: TrendingUp,
     title: "Développez votre activité",
-    description: "Touchez davantage de clients grâce à Pacha traiteur.",
+    description: "Touchez davantage de clients grâce à Bon Graya.",
   },
 ] as const;
 
@@ -433,7 +433,7 @@ function AuthPage() {
             {view === "login" && (
               <>
                 <h1 className="font-display text-3xl font-extrabold leading-tight text-foreground xl:text-[2.625rem]">
-                  Bienvenue sur <span className="text-primary">Pacha traiteur</span>
+                  Bienvenue sur <span className="text-primary">Bon Graya</span>
                 </h1>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Connectez-vous à votre espace de gestion.
@@ -714,7 +714,7 @@ function AuthPage() {
             ← Retour au site
           </Link>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground/70">
-            <span>© {new Date().getFullYear()} Pacha traiteur — Tous droits réservés</span>
+            <span>© {new Date().getFullYear()} Bon Graya — Tous droits réservés</span>
             <span aria-hidden="true">·</span>
             <span>Conditions d&apos;utilisation</span>
             <span aria-hidden="true">·</span>
@@ -742,7 +742,7 @@ function AuthPage() {
 function AuthLogo({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <img src={logoMark} alt="Pacha traiteur" className="h-12 w-auto object-contain" />
+      <img src={logoMark} alt="Bon Graya" className="h-12 w-auto object-contain" />
     </div>
   );
 }
@@ -775,7 +775,7 @@ function AuthBrandPanel() {
       <div className="relative z-10 flex h-full flex-col px-10 py-12 xl:px-14 xl:py-14">
         <div className="max-w-sm">
           <div className="flex items-center gap-2">
-            <img src={logoMark} alt="Pacha traiteur" className="h-14 w-auto object-contain" />
+            <img src={logoMark} alt="Bon Graya" className="h-14 w-auto object-contain" />
           </div>
 
           <h1 className="mt-8 text-balance font-display text-[clamp(2rem,3.2vw,2.75rem)] font-extrabold leading-[1.1] text-foreground">

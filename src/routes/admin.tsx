@@ -863,10 +863,7 @@ export default function AdminPage() {
               <MenuIcon className="h-5 w-5" aria-hidden="true" />
             </button>
             <p className="min-w-0 truncate text-center font-display text-base font-extrabold tracking-tight">
-              Pacha{" "}
-              <span className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-primary">
-                traiteur
-              </span>
+              Bon Graya
             </p>
             <NotificationBell restaurantId={restaurantId} />
           </div>
@@ -1963,7 +1960,7 @@ function AdminSidebar({
     <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-50 lg:flex lg:w-[260px] lg:flex-col lg:bg-cocoa lg:text-cocoa-foreground lg:shadow-sm">
       <div className="flex h-full min-h-0 flex-col gap-4 p-4">
         <div className="shrink-0 px-2 pt-1">
-          <p className="font-display text-xl font-bold tracking-tight">Pacha</p>
+          <p className="font-display text-xl font-bold tracking-tight">Bon Graya</p>
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-primary">
             traiteur
           </p>
@@ -2101,7 +2098,7 @@ function MobileNavSheet({
         >
           <SheetTitle asChild>
             <div>
-              <p className="font-display text-2xl font-extrabold leading-tight tracking-tight text-white">Pacha</p>
+              <p className="font-display text-2xl font-extrabold leading-tight tracking-tight text-white">Bon Graya</p>
               <p className="mt-1 text-xs font-extrabold uppercase tracking-[0.25em] text-[#FF6B22]">traiteur</p>
               <p className="mt-2.5 text-[13px] font-medium normal-case tracking-normal text-[#AEBBD0]/75">
                 Pilotez. Servez. Développez.
@@ -2152,7 +2149,7 @@ function MobileNavSheet({
             </span>
           </button>
           <div className="mt-2.5 border-t border-white/[0.06] pt-2.5 text-center">
-            <p className="text-[10.5px] font-medium text-[#AEBBD0] opacity-60">PACHA TRAITEUR</p>
+            <p className="text-[10.5px] font-medium text-[#AEBBD0] opacity-60">BON GRAYA</p>
             <p className="mt-0.5 text-[10.5px] font-medium text-[#AEBBD0] opacity-60">
               Votre restaurant, mieux piloté.
             </p>

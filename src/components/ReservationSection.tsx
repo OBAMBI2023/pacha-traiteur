@@ -25,7 +25,7 @@ export function ReservationSection() {
     }
     setError("");
     const message = [
-      "Bonjour LE PACHA,",
+      "Bonjour BON GRAYA,",
       "Je souhaite réserver une table.",
       "",
       `Nom : ${form.nom}`,

@@ -50,7 +50,7 @@ export function CartDrawer() {
       .join("\n");
 
     const message = [
-      "Bonjour LE PACHA",
+      "Bonjour BON GRAYA",
       "Je souhaite passer une commande.",
       "",
       "COMMANDE",

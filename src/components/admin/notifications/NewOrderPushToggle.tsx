@@ -71,7 +71,7 @@ export function NewOrderPushToggle() {
   if (needsIosInstallFirst) {
     return (
       <p className="text-xs text-muted-foreground">
-        Pour recevoir les notifications hors de l'application, installez d'abord Pacha traiteur sur
+        Pour recevoir les notifications hors de l'application, installez d'abord Bon Graya sur
         votre écran d'accueil (Partager → « Sur l'écran d'accueil »).
       </p>
     );

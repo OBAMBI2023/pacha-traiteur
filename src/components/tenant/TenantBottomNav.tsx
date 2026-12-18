@@ -16,7 +16,7 @@ export function TenantBottomNav({
   const itemClass = (isActive: boolean) =>
     `flex flex-1 flex-col items-center gap-1 py-2 text-[11px] ${isActive ? "font-bold text-[#C26A00]" : "font-medium text-foreground"}`;
   const iconWrapClass = (isActive: boolean) =>
-    `relative grid h-8 w-8 place-items-center rounded-full transition-colors ${isActive ? "w-14 bg-[#FCE3B8]" : ""}`;
+    `relative grid h-8 w-8 place-items-center rounded-full transition-colors ${isActive ? "w-14 bg-[#FDE9C4]" : ""}`;
 
   return (
     <nav

@@ -13,7 +13,7 @@ export function Hero() {
       <div className="relative mx-4 overflow-hidden rounded-3xl bg-cocoa text-cocoa-foreground lg:mx-0 lg:rounded-none">
         <img
           src={heroImg}
-          alt="Plat généreux du restaurant Le Pacha à Angré 8e Tranche"
+          alt="Plat généreux du restaurant Bon Graya à Angré 8e Tranche"
           width={1600}
           height={1200}
           className="absolute inset-0 h-full w-full object-cover opacity-45"

@@ -14,7 +14,7 @@ self.addEventListener("push", (event) => {
     return;
   }
 
-  const title = typeof payload.title === "string" ? payload.title : "Pacha traiteur";
+  const title = typeof payload.title === "string" ? payload.title : "Bon Graya";
   const options = {
     body: typeof payload.body === "string" ? payload.body : "",
     icon: "/icons/icon-192.png",

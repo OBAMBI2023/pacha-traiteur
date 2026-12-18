@@ -22,7 +22,7 @@ export function FavoriteButton({ itemId, className = "" }: { itemId: string; cla
       }}
       className={`grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition-transform active:scale-90 ${className}`}
     >
-      <Heart className={`h-5 w-5 ${active ? "fill-[#E5484D] text-[#E5484D]" : "text-[#30382F]"}`} />
+      <Heart className={`h-5 w-5 ${active ? "fill-[#E5484D] text-[#E5484D]" : "text-[#2b1411]"}`} />
     </button>
   );
 }
@@ -99,7 +99,7 @@ function PopularCard({ item, currency, onOpen }: { item: MenuItem; currency: str
               type="button"
               onClick={quickAdd}
               aria-label={`Ajouter ${item.name} au panier`}
-              className="inline-flex h-10 items-center gap-1 rounded-full bg-[#F28C00] px-3.5 text-sm font-bold text-white shadow-sm transition-transform active:scale-95"
+              className="inline-flex h-10 items-center gap-1 rounded-full bg-[#D41E0F] px-3.5 text-sm font-bold text-white shadow-sm transition-transform active:scale-95"
             >
               <Plus className="h-4 w-4" /> Ajouter
             </button>

@@ -156,7 +156,7 @@ public class OrderAlertService extends Service {
         NotificationCompat.Builder builder =
                 new NotificationCompat.Builder(this, SERVICE_CHANNEL_ID)
                         .setSmallIcon(android.R.drawable.ic_dialog_info)
-                        .setContentTitle("Commande(s) Pacha traiteur en attente")
+                        .setContentTitle("Commande(s) Bon Graya en attente")
                         .setContentText("Ouvrez l'application pour accepter ou refuser")
                         .setOngoing(true)
                         .setPriority(NotificationCompat.PRIORITY_LOW);

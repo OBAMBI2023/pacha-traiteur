@@ -6,7 +6,7 @@ const STEPS = [
   {
     n: "03",
     t: "Recevez",
-    d: "Le Pacha confirme votre commande et organise la livraison.",
+    d: "Bon Graya confirme votre commande et organise la livraison.",
   },
 ];
 

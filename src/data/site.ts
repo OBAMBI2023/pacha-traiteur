@@ -1,6 +1,6 @@
 export const SITE = {
-  name: "LE PACHA",
-  fullName: "LE PACHA RESTAURANT",
+  name: "BON GRAYA",
+  fullName: "BON GRAYA",
   address: {
     line1: "Angré 8e Tranche",
     line2: "Feu du SICOMEX",

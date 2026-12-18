@@ -12,7 +12,7 @@ export function TenantLocationBar() {
       aria-label="Adresse de livraison"
       className="relative z-40 mx-4 -mt-8 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl bg-card px-4 py-3 text-left shadow-[0_6px_20px_rgba(0,0,0,0.12)] transition-colors hover:bg-accent sm:mx-6 sm:w-[calc(100%-3rem)] lg:-mt-0 lg:mt-2"
     >
-      <MapPin className="h-6 w-6 shrink-0 text-[#F28C00]" />
+      <MapPin className="h-6 w-6 shrink-0 text-[#D41E0F]" />
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium text-muted-foreground">{shortAddress ? "Livrer à" : "Où livrer ?"}</p>
         <p className="flex min-w-0 items-center gap-1 text-base font-extrabold text-foreground">
@@ -20,7 +20,7 @@ export function TenantLocationBar() {
           <ChevronDown className="h-4 w-4 shrink-0" />
         </p>
       </div>
-      <Bike className="h-8 w-8 shrink-0 text-[#F28C00]" aria-hidden="true" />
+      <Bike className="h-8 w-8 shrink-0 text-[#D41E0F]" aria-hidden="true" />
     </button>
   );
 }

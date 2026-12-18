@@ -17,7 +17,7 @@ export function DailyMenu({ slug }: { slug: string }) {
     <section id="menu-du-jour" className="section-pad bg-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <p className="text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-primary">
-          Aujourd'hui au Pacha
+          Aujourd'hui chez Bon Graya
         </p>
         <h2 className="mt-3 font-display text-4xl font-semibold sm:text-5xl">Menu du jour</h2>
         <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">

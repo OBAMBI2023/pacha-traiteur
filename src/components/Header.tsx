@@ -32,7 +32,7 @@ export function Header() {
           </span>
           <span className="min-w-0 leading-tight">
             <span className="block truncate font-display text-xl font-semibold tracking-wide text-cocoa-foreground lg:text-foreground">
-              LE PACHA
+              BON GRAYA
             </span>
             <span className="block truncate text-[0.65rem] uppercase tracking-[0.2em] text-gold lg:text-muted-foreground">
               Restaurant

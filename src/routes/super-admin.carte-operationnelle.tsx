@@ -27,7 +27,7 @@ function isValidCoordinate(lat: number, lng: number): boolean {
  * recenter handles) fed by get_super_admin_driver_locations() instead of the
  * tenant-scoped useDriverFleetLocations. DriverFleetMap's popup has no
  * separate "Tenant" field, so the tenant name is folded into the driver's
- * display name (e.g. "Awa Koné · LE PACHA RESTAURANT") rather than touching
+ * display name (e.g. "Awa Koné · BON GRAYA") rather than touching
  * that component.
  */
 function CarteOperationnellePage() {

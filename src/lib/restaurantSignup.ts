@@ -7,7 +7,7 @@ export type SignupRestaurantResult = { restaurant_id: string; slug: string };
  * supabase/migrations/20260905120000_signup_restaurant.sql). Caller must
  * already have a live Supabase Auth session (auth.signUp/signInWithPassword
  * done client-side first) -- this never accepts an existing restaurant id,
- * so it can never attach the caller to LE PACHA RESTAURANT or any other
+ * so it can never attach the caller to BON GRAYA or any other
  * existing tenant. Always creates and returns a fresh, isolated restaurant.
  */
 export async function signupRestaurant(params: {

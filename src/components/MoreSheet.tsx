@@ -48,7 +48,7 @@ export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
             <Phone className="h-5 w-5 text-primary" /> Appeler le restaurant
           </a>
           <a
-            href={whatsappUrl("Bonjour LE PACHA")}
+            href={whatsappUrl("Bonjour BON GRAYA")}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 text-sm font-medium hover:bg-accent"

@@ -116,7 +116,7 @@ public class MainActivity extends BridgeActivity {
             return;
         }
         NotificationChannel channel = new NotificationChannel(
-                ORDERS_CHANNEL_ID, "Nouvelles commandes Pacha traiteur", NotificationManager.IMPORTANCE_HIGH);
+                ORDERS_CHANNEL_ID, "Nouvelles commandes Bon Graya", NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription("Notifications de nouvelles commandes");
         channel.enableVibration(true);
         Uri soundUri = Uri.parse(

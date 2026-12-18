@@ -15,7 +15,7 @@ export function AboutSection() {
         <div className="overflow-hidden rounded-3xl">
           <img
             src={grillades}
-            alt="Grillades préparées au feu de bois au restaurant Le Pacha"
+            alt="Grillades préparées au feu de bois au restaurant Bon Graya"
             loading="lazy"
             width={900}
             height={900}
@@ -27,10 +27,10 @@ export function AboutSection() {
             Notre maison
           </p>
           <h2 className="mt-3 font-display text-4xl font-semibold sm:text-5xl">
-            Bienvenue au Pacha
+            Bienvenue chez Bon Graya
           </h2>
           <p className="mt-5 leading-relaxed text-muted-foreground">
-            LE PACHA vous propose une cuisine authentique, généreuse et préparée avec passion.
+            BON GRAYA vous propose une cuisine authentique, généreuse et préparée avec passion.
             Nous sélectionnons des produits frais pour vous faire découvrir des plats riches en
             saveurs, sur place, à emporter ou en livraison.
           </p>

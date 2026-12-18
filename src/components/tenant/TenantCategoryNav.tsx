@@ -63,7 +63,7 @@ export function TenantCategoryNav({
                 >
                   <span
                     className={`grid h-[66px] w-[66px] place-items-center overflow-hidden rounded-[22px] shadow-sm transition-all ${
-                      isActive ? "border-2 border-[#F28C00] bg-[#FCE3B8]" : "border border-border bg-card"
+                      isActive ? "border-2 border-[#D41E0F] bg-[#FDE9C4]" : "border border-border bg-card"
                     }`}
                   >
                     {tab.image && tab.id !== "tous" ? (

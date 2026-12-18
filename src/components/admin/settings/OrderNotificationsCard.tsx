@@ -75,7 +75,7 @@ export function OrderNotificationsCard({ restaurantId }: { restaurantId: string 
       <div className="space-y-2 border-t border-border pt-4">
         <p className="text-sm font-medium">Notifications navigateur</p>
         <p className="text-xs text-muted-foreground">
-          Recevez une notification système même lorsque Pacha traiteur n'est pas ouvert dans votre
+          Recevez une notification système même lorsque Bon Graya n'est pas ouvert dans votre
           navigateur ou votre appareil.
         </p>
         {enabled ? (

@@ -203,16 +203,16 @@ export default defineConfig({
       //      reliably reproduced for the manifest specifically, hence
       //      keeping both in sync rather than trusting either alone).
       manifest: {
-        name: "Pacha traiteur",
-        short_name: "Pacha traiteur",
-        description: "Pacha traiteur : commandez en ligne et faites-vous livrer.",
+        name: "Bon Graya",
+        short_name: "Bon Graya",
+        description: "Bon Graya : commandez en ligne et faites-vous livrer.",
         lang: "fr",
         dir: "ltr",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
         scope: "/",
-        theme_color: "#323931",
+        theme_color: "#d41e0f",
         background_color: "#ffffff",
         icons: [
           { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
