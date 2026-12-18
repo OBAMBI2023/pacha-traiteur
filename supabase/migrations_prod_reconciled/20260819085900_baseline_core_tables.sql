@@ -1,4 +1,4 @@
--- Reconstructed baseline for the single-restaurant "Pacha traiteur" project.
+-- Reconstructed baseline for the single-restaurant "Bon Graya" project.
 -- The original SAOVIA schema for these tables was never versioned (it lived
 -- only in the old Supabase project), so this file recreates the tables,
 -- types and helper functions that later migrations depend on.

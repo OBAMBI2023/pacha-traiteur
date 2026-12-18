@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-const STORAGE_KEY = "pacha-favorite-dishes";
+const STORAGE_KEY = "bongraya-favorite-dishes";
 
 function readFavorites(): string[] {
   if (typeof window === "undefined") return [];

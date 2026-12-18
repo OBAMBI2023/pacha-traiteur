@@ -1,5 +1,5 @@
 {
-  "name": "tanstack_start_ts",
+  "name": "bon-graya",
   "private": true,
   "sideEffects": [
     "src/lib/maplibreWorkerUrl.ts"

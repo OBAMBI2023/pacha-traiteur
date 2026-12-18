@@ -9,4 +9,4 @@ Disallow: /livreur
 Disallow: /deliver
 Disallow: /delivery
 
-Sitemap: https://pacha-traiteur.mahamabadridine.workers.dev/sitemap.xml
+Sitemap: https://bon-graya.mahamabadridine.workers.dev/sitemap.xml

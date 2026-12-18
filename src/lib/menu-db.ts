@@ -180,7 +180,7 @@ type PublicMenuRow = {
 /**
  * Fetches the public menu for a single restaurant, identified by its slug.
  * `slug` is required on purpose: this is shared multi-tenant logic and must
- * never silently fall back to a specific tenant (e.g. "le-pacha").
+ * never silently fall back to a specific tenant (e.g. "le-restaurant").
  */
 export async function fetchMenuData(slug: string): Promise<MenuData> {
   const { data, error } = await supabase.rpc("get_public_menu", { p_slug: slug });

@@ -10,11 +10,11 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // web app, and the only option that requires zero changes to the existing
 // Vite/Nitro build pipeline.
 const config: CapacitorConfig = {
-  appId: "com.pachatraiteur.app",
+  appId: "com.bongraya.app",
   appName: "Bon Graya",
   webDir: "www",
   server: {
-    url: "https://pacha-traiteur.mahamabadridine.workers.dev",
+    url: "https://bon-graya.mahamabadridine.workers.dev",
     // Site is served over HTTPS already; no cleartext traffic needed.
     cleartext: false,
   },

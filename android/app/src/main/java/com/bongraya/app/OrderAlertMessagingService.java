@@ -1,4 +1,4 @@
-package com.pachatraiteur.app;
+package com.bongraya.app;
 
 import android.app.NotificationManager;
 import android.app.PendingIntent;

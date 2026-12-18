@@ -1,4 +1,4 @@
-package com.pachatraiteur.app;
+package com.bongraya.app;
 
 import android.app.Notification;
 import android.app.NotificationManager;

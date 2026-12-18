@@ -1,5 +1,5 @@
 project_id = "ajqsehsqkheqfnpwphfs"
 
-# Pacha traiteur: single-restaurant installation. Auth URLs and email
+# Bon Graya: single-restaurant installation. Auth URLs and email
 # templates are configured in the Supabase Dashboard (Authentication >
 # URL Configuration / Email Templates), not pushed from this file.

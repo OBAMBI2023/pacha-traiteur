@@ -1,8 +1,8 @@
-# Pacha Plate Perfect
+# Bon Graya
 
 Crée un site web complet, moderne, premium et responsive pour le restaurant :
 
-LE PACHA RESTAURANT
+BON GRAYA
 
 Localisation : Angré 8e Tranche, Feu du SICOMEX, Abidjan, Côte d’Ivoire
 
@@ -12,7 +12,7 @@ Service : restauration sur place, à emporter et livraison.
 
 IMPORTANT :
 
-Je vais ajouter dans le projet une image de référence du restaurant LE PACHA.
+Je vais ajouter dans le projet une image de référence du restaurant BON GRAYA.
 
 Utilise cette image comme référence pour comprendre l’identité visuelle, les couleurs, le positionnement et l’ambiance de la marque.
 
@@ -28,7 +28,7 @@ Construis un véritable site de restaurant professionnel autour de cette identit
 
 Le site doit permettre au client de :
 
-- découvrir LE PACHA ;
+- découvrir BON GRAYA ;
 
 - consulter le menu ;
 
@@ -66,7 +66,7 @@ Le site doit être pensé en priorité pour les utilisateurs mobiles.
 
 ==================================================
 
-Reprendre l’univers graphique de LE PACHA :
+Reprendre l’univers graphique de BON GRAYA :
 
 - crème / blanc cassé ;
 
@@ -116,7 +116,7 @@ Utiliser une typographie serif élégante pour les grands titres et une typograp
 
 Header élégant avec :
 
-Logo / identité LE PACHA
+Logo / identité BON GRAYA
 
 Navigation :
 
@@ -192,7 +192,7 @@ Créer une section :
 
 Sous-titre :
 
-« Aujourd’hui au Pacha »
+« Aujourd’hui chez Bon Graya »
 
 Présenter de belles cartes culinaires.
 
@@ -370,7 +370,7 @@ Numéro WhatsApp international à utiliser :
 
 Générer automatiquement un message structuré contenant par exemple :
 
-Bonjour LE PACHA 👋
+Bonjour BON GRAYA 👋
 
 Je souhaite passer une commande.
 
@@ -432,7 +432,7 @@ Validez votre panier.
 
 03 — Recevez
 
-Le Pacha confirme votre commande et organise la livraison.
+Bon Graya confirme votre commande et organise la livraison.
 
 CTA :
 
@@ -468,7 +468,7 @@ Au clic sur :
 
 générer un message WhatsApp :
 
-Bonjour LE PACHA,
+Bonjour BON GRAYA,
 
 Je souhaite réserver une table.
 
@@ -496,11 +496,11 @@ Envoyer vers :
 
 Titre :
 
-« Bienvenue au Pacha »
+« Bienvenue chez Bon Graya »
 
 Texte :
 
-« LE PACHA vous propose une cuisine authentique, généreuse et préparée avec passion. Nous sélectionnons des produits frais pour vous faire découvrir des plats riches en saveurs, sur place, à emporter ou en livraison. »
+« BON GRAYA vous propose une cuisine authentique, généreuse et préparée avec passion. Nous sélectionnons des produits frais pour vous faire découvrir des plats riches en saveurs, sur place, à emporter ou en livraison. »
 
 Mettre en avant :
 
@@ -522,7 +522,7 @@ Service chaleureux
 
 Afficher clairement :
 
-LE PACHA RESTAURANT
+BON GRAYA
 
 Angré 8e Tranche
 
@@ -604,11 +604,11 @@ Configurer :
 
 Title :
 
-Le Pacha Restaurant | Restaurant à Angré 8e Tranche Abidjan
+Bon Graya | Restaurant à Angré 8e Tranche Abidjan
 
 Meta description :
 
-Découvrez Le Pacha Restaurant à Angré 8e Tranche, Abidjan. Cuisine authentique, plats africains, réservation, commande à emporter et livraison.
+Découvrez Bon Graya à Angré 8e Tranche, Abidjan. Cuisine authentique, plats africains, réservation, commande à emporter et livraison.
 
 Préparer le référencement pour :
 
@@ -714,7 +714,7 @@ Le site doit être immédiatement utilisable comme site commercial du restaurant
 
 Je veux un résultat visuellement haut de gamme qui donne immédiatement envie de commander.
 
-L’identité LE PACHA doit être reconnaissable.
+L’identité BON GRAYA doit être reconnaissable.
 
 Priorités absolues :
 

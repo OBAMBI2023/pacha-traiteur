@@ -1,4 +1,4 @@
--- Single-restaurant installation (Pacha traiteur): no multi-tenant, no commission.
+-- Single-restaurant installation (Bon Graya): no multi-tenant, no commission.
 create or replace function public.guard_single_restaurant()
 returns trigger
 language plpgsql

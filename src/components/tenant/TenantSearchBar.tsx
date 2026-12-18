@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Clock, Search, SlidersHorizontal, X } from "lucide-react";
 
-const HISTORY_KEY = "pacha-search-history";
+const HISTORY_KEY = "bongraya-search-history";
 
 function readHistory(): string[] {
   if (typeof window === "undefined") return [];

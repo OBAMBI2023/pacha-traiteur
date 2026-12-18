@@ -6,4 +6,4 @@
 const fromVite = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_RESTAURANT_SLUG;
 const fromProcess = typeof process !== "undefined" ? process.env?.["RESTAURANT_SLUG"] : undefined;
 
-export const RESTAURANT_SLUG: string = (fromVite || fromProcess || "pacha-traiteur").trim();
+export const RESTAURANT_SLUG: string = (fromVite || fromProcess || "bon-graya").trim();

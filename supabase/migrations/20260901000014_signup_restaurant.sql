@@ -7,7 +7,7 @@
 -- (auth.signUp on the client, before calling this) -- this RPC only wires
 -- that user to a brand-new restaurant. It never accepts a restaurant id and
 -- never updates an existing row, so it can't be used to attach a new
--- signup to LE PACHA RESTAURANT or any other existing tenant -- every call
+-- signup to BON GRAYA or any other existing tenant -- every call
 -- inserts a fresh restaurants row.
 --
 -- Trial length: 14 days, chosen here as this RPC's own default (not yet a

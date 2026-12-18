@@ -44,7 +44,7 @@ const ENGLISH_WEEKDAY: Record<number, string> = {
  */
 function siteOrigin(): string {
   const configured = (import.meta.env as Record<string, string | undefined>)["VITE_SITE_URL"];
-  return (configured ?? "https://pacha-traiteur.mahamabadridine.workers.dev").replace(/\/+$/, "");
+  return (configured ?? "https://bon-graya.mahamabadridine.workers.dev").replace(/\/+$/, "");
 }
 
 /**
